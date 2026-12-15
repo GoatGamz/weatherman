@@ -1,0 +1,10 @@
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.setup-check {
+  max-width: 480px;
+  margin: 4rem auto;
+  padding: 0 1rem;
+}

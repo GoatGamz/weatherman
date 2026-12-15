@@ -1,0 +1,25 @@
+# ---- Secrets: never commit real keys ----
+.env
+.env.*
+!.env.example
+
+# ---- Python ----
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- Database files (each developer makes their own) ----
+*.db
+*.sqlite3
+
+# ---- Node / frontend ----
+node_modules/
+dist/
+
+# ---- Editors and operating systems ----
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

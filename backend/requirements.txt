@@ -1,0 +1,8 @@
+# Python packages the backend needs. Install with:
+#   pip install -r requirements.txt
+fastapi==0.168.1        # web framework for the REST API
+uvicorn[standard]==0.57.0  # server that runs the FastAPI app
+sqlmodel==0.0.50        # database tables as Python classes (SQLite)
+httpx==0.29.0           # makes HTTP calls to Open-Meteo; also used by tests
+python-dotenv==1.2.4    # reads settings from the .env file
+pytest==9.2.0           # runs automated tests
