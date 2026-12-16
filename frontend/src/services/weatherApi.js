@@ -1,0 +1,22 @@
+async function request(path, params, signal) {
+  const response = await fetch(`/api/${path}?${new URLSearchParams(params)}`, { signal });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(typeof data.detail === "string" ? data.detail : "Please check your location.");
+  }
+  return data;
+}
+
+export function searchLocations(q, signal) {
+  return request("locations/search", { q }, signal);
+}
+
+export function getCurrentWeather({ latitude, longitude }, units, signal) {
+  return request("weather/current", { lat: latitude, lon: longitude, units }, signal);
+}
+
+export function errorMessage(error) {
+  return error instanceof TypeError || error instanceof SyntaxError
+    ? "Weather service is temporarily unavailable. Please try again."
+    : error.message;
+}
