@@ -45,7 +45,25 @@ button {
 button[aria-pressed="true"] { background: white; color: #134c99; }
 :focus-visible { outline: 3px solid #ffdf80; outline-offset: 3px; }
 
-.search { position: relative; justify-self: center; width: min(100%, 380px); color: #142e50; }
+.location-search {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  justify-self: center;
+  width: min(100%, 432px);
+}
+
+.locate {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #06387570;
+}
+
+.locate:disabled { cursor: wait; }
+.search { position: relative; color: #142e50; }
 .search::before { content: "🔍"; position: absolute; left: 15px; top: 11px; pointer-events: none; }
 
 input {
@@ -122,5 +140,5 @@ small { font-size: .65em; }
 
 @media (max-width: 640px) {
   header { grid-template-columns: minmax(0, 1fr) auto; }
-  .search { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .location-search { grid-column: 1 / -1; grid-row: 2; width: 100%; }
 }
