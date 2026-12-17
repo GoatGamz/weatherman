@@ -170,7 +170,7 @@ export default function App() {
         onClose={() => setMenuOpen(false)} />}
       {placesError && <div role="alert">{placesError} <button onClick={() => changePlaces()}>Retry</button></div>}
       {page.view === "map" ?
-        <MapTool place={place} places={places} openPlace={openPlace} navigate={navigate} />
+        <MapTool units={units} place={place} places={places} openPlace={openPlace} navigate={navigate} />
         : page.view === "places" ?
         <SavedPlaces places={places} units={units} openPlace={openPlace} change={changePlaces} busy={saving} />
         : awayFromHome

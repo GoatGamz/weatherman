@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { listTrips } from "../services/tripsApi.js";
+import { getCurrentWeather } from "../services/weatherApi.js";
 import "./MapTool.css";
 
-export default function MapTool({ place, places, openPlace, navigate }) {
+export default function MapTool({ units, place, places, openPlace, navigate }) {
   const container = useRef(null);
   const map = useRef(null);
   const [trips, setTrips] = useState([]);
@@ -21,8 +22,7 @@ export default function MapTool({ place, places, openPlace, navigate }) {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(view);
-    if (place) view.setView([place.latitude, place.longitude], 11);
-    else view.fitWorld();
+    view.fitWorld();
     return () => {
       controller.abort();
       view.remove();
@@ -47,6 +47,11 @@ export default function MapTool({ place, places, openPlace, navigate }) {
     if (place && !groups.has([place.latitude, place.longitude].join(","))) {
       add(place, "place", place.name, () => navigate("home"));
     }
+    const view = map.current;
+    const points = Array.from(groups.values(), group => group.point);
+    if (points.length) view.fitBounds(points, { padding: [46, 46], maxZoom: 14, animate: false });
+    const controller = new AbortController();
+    const markers = [];
     for (const { point, items } of groups.values()) {
       const first = items[0];
       const title = items.map(item => item.label).join(", ");
@@ -56,22 +61,54 @@ export default function MapTool({ place, places, openPlace, navigate }) {
       });
       const marker = L.marker(point, { icon, title }).addTo(layer);
       marker.getElement().setAttribute("aria-label", title);
-      if (items.length === 1) {
-        marker.on("click", first.open);
-      } else {
-        // Multiple trips can share coordinates with a saved place.
-        const choices = document.createElement("div");
-        for (const item of items) {
-          const button = document.createElement("button");
-          button.textContent = item.label;
-          button.onclick = item.open;
-          choices.append(button);
+      markers.push({ marker, point });
+      const popup = document.createElement("div");
+      const temp = document.createElement("strong");
+      popup.append(temp);
+      for (const item of items) {
+        const name = document.createElement("p");
+        name.textContent = item.label;
+        const button = document.createElement("button");
+        button.textContent = "Open";
+        button.onclick = item.open;
+        popup.append(name, button);
+      }
+      marker.bindPopup(popup).on("popupopen", async () => {
+        temp.textContent = "Loading weather…";
+        try {
+          const [latitude, longitude] = point;
+          const data = await getCurrentWeather({ latitude, longitude }, units, controller.signal);
+          temp.textContent = Math.round(data.temperature) + data.units.temperature;
+        } catch {
+          temp.textContent = "Temperature unavailable";
         }
-        marker.bindPopup(choices);
+      });
+    }
+
+    // Fan out nearby pins in screen pixels and restore their positions as the user zooms in.
+    function separate() {
+      const used = [];
+      for (const { marker, point } of markers) {
+        const origin = view.latLngToLayerPoint(point);
+        let pixel = origin;
+        let step = 0;
+        while (used.some(other => other.distanceTo(pixel) < 34)) {
+          step++;
+          const radius = 36 * Math.ceil(step / 6);
+          pixel = origin.add([radius * Math.cos(step * Math.PI / 3), radius * Math.sin(step * Math.PI / 3)]);
+        }
+        used.push(pixel);
+        marker.setLatLng(view.layerPointToLatLng(pixel));
       }
     }
-    return () => layer.remove();
-  }, [place, places, trips, openPlace, navigate]);
+    separate();
+    view.on("zoomend", separate);
+    return () => {
+      controller.abort();
+      view.off("zoomend", separate);
+      layer.remove();
+    };
+  }, [place, places, trips, openPlace, navigate, units]);
 
   return <main>
     <h1>Map tool</h1>

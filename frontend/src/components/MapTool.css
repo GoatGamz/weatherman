@@ -17,3 +17,5 @@
 }
 .map-pin.trip { background: #542292; }
 .place-map .leaflet-popup button { display: block; color: #164483; padding: 10px; text-align: left; }
+.place-map .leaflet-popup-content p { margin: 6px 0; }
+.place-map .leaflet-popup button { padding: 7px 12px; color: white; background: #1754b6; border-radius: 8px; }
