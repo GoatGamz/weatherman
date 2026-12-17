@@ -66,6 +66,7 @@ export default function Sidebar({ places, openPlace, view, navigate, unitControl
         <button aria-current={view === "home" ? "page" : undefined}
           onClick={() => navigate("home")}>🏠 Home</button>
         <button onClick={() => navigate("new")}>＋ New trip</button>
+        <button onClick={() => navigate("map")}>🗺️ Map tool</button>
       </nav>
       <div className="sidebar-body">
         {error && <p role="alert">{error}</p>}

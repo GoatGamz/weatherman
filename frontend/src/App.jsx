@@ -1,3 +1,4 @@
+import MapTool from "./components/MapTool.jsx";
 import SavedPlaces from "./components/SavedPlaces.jsx";
 import { placesApi } from "./services/placesApi.js";
 import Sidebar from "./components/Sidebar.jsx";
@@ -164,7 +165,9 @@ export default function App() {
       {menuOpen && <Sidebar places={places} openPlace={openPlace} view={page.view} navigate={navigate} unitControls={unitControls}
         onClose={() => setMenuOpen(false)} />}
       {placesError && <div role="alert">{placesError} <button onClick={() => changePlaces()}>Retry</button></div>}
-      {page.view === "places" ?
+      {page.view === "map" ?
+        <MapTool place={place} places={places} openPlace={openPlace} navigate={navigate} />
+        : page.view === "places" ?
         <SavedPlaces places={places} units={units} openPlace={openPlace} change={changePlaces} busy={saving} />
         : awayFromHome
         ? <Trips key={page.view + (page.trip?.id ?? "")} units={units} page={page} navigate={navigate} />
