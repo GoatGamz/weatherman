@@ -23,10 +23,11 @@ export function metric(name, weather, daily, air, hourly) {
   const rows = Array.isArray(source) ? source : [];
   const hours = rows.slice(-24);
   const now = hours[0];
-  const today = rows.filter(row => row.time.slice(0, 10) === now.time.slice(0, 10));
+
   const read = row => row[key] == null ? null : Number(row[key]) / divisor;
   const values = hours.map(read);
-  const rangeRows = today.map(row => ({ row, value: read(row) })).filter(item => Number.isFinite(item.value));
+  const rangeRows = hours.map((row, index) => ({ row, value: values[index] }))
+    .filter(item => Number.isFinite(item.value));
   const range = rangeRows.map(item => item.value);
   const peak = rangeRows.reduce((best, item) => !best || item.value > best.value ? item : best, null);
   const dew = now?.dew_point_2m;

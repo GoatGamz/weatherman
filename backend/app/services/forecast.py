@@ -44,6 +44,7 @@ class Days(BaseModel):
     rain_sum: list[FiniteFloat | None]
     snowfall_sum: list[FiniteFloat | None]
     wind_gusts_10m_max: list[FiniteFloat | None]
+    wind_speed_10m_max: list[FiniteFloat | None]
     uv_index_max: list[FiniteFloat | None] | None = None
     sunrise: list[datetime | None]
     sunset: list[datetime | None]
@@ -66,15 +67,22 @@ class DailyForecast(BaseModel):
     current: Details
 
 
-async def get_hourly(lat, lon, units, include_past=False):
-    data = await fetch(URL, {
+async def get_hourly(lat, lon, units, include_past=False, date=None):
+    params = {
         "latitude": lat, "longitude": lon, "temperature_unit": units, "timezone": "auto",
-        "forecast_hours": 24, "past_hours": 24 if include_past else 0,
         "wind_speed_unit": "mph" if units == "fahrenheit" else "kmh",
         "hourly": ",".join(field for field in Hours.model_fields if field != "time"),
-    }, HourlyForecast)
+    }
+    if date:
+        params.update(start_date=date, end_date=date)
+    else:
+        params.update(forecast_hours=24, past_hours=24 if include_past else 0)
+    data = await fetch(URL, params, HourlyForecast)
     hours = data.hourly
-    if len(hours.time) != (48 if include_past else 24):
+    if date and len(hours.time) == 48:
+        selected = [i for i, time in enumerate(hours.time) if time.date().isoformat() == date]
+        hours = Hours.model_validate({name: [values[i] for i in selected] for name, values in hours})
+    if len(hours.time) != (24 if date else 48 if include_past else 24):
         raise HTTPException(502, "Hourly weather is temporarily unavailable.")
     names = {"temperature_2m": "temperature", "precipitation_probability": "rain_chance"}
     return [{names.get(key, key): values[i] for key, values in hours}
@@ -87,7 +95,7 @@ async def get_daily(lat, lon, units):
         "forecast_days": 10, "wind_speed_unit": "kmh", "precipitation_unit": "mm",
         "current": "uv_index,visibility,pressure_msl",
         "daily": "temperature_2m_max,temperature_2m_min,weather_code,"
-                 "precipitation_probability_max,sunrise,sunset,uv_index_max,rain_sum,snowfall_sum,wind_gusts_10m_max",
+                 "precipitation_probability_max,sunrise,sunset,uv_index_max,rain_sum,precipitation_sum,snowfall_sum,wind_gusts_10m_max,wind_speed_10m_max",
     }, DailyForecast)
     days = data.daily
     return {
@@ -100,7 +108,10 @@ async def get_daily(lat, lon, units):
         "pressure_hpa": data.current.pressure_msl,
         "days": [
             {"date": day, "high": days.temperature_2m_max[i], "low": days.temperature_2m_min[i],
-             "weather_code": days.weather_code[i], "rain_chance": days.precipitation_probability_max[i]}
+             "weather_code": days.weather_code[i], "rain_chance": days.precipitation_probability_max[i],
+             "wind_speed_10m_max": days.wind_speed_10m_max[i], "wind_gusts_10m_max": days.wind_gusts_10m_max[i],
+             "uv_index_max": (days.uv_index_max or [None] * 10)[i], "sunrise": days.sunrise[i], "sunset": days.sunset[i],
+             "precipitation_sum": days.rain_sum[i]}
             for i, day in enumerate(days.time)
         ],
     }

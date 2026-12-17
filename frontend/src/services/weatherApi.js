@@ -22,8 +22,10 @@ export function errorMessage(error, fallback = "Weather service is temporarily u
     : error.message;
 }
 
-export function getHourlyWeather({ latitude, longitude }, units, signal) {
-  return request("weather/hourly", { lat: latitude, lon: longitude, units, include_past: true }, signal);
+export function getHourlyWeather({ latitude, longitude }, units, signal, date, includePast = true) {
+  return request("weather/hourly", {
+    lat: latitude, lon: longitude, units, include_past: includePast, ...(date ? { date } : {}),
+  }, signal);
 }
 
 export function getDailyWeather({ latitude, longitude }, units, signal) {
