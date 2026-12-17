@@ -102,3 +102,20 @@
 .air-label i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; border: 1px solid white; }
 .air-credit { display: block; font-size: 11px; margin-top: 6px; color: inherit; }
 .pollen div { display: flex; justify-content: space-between; text-transform: capitalize; }
+
+/* Reserve a full final row for the last two tiles, with or without pollen. */
+@media (min-width: 961px) {
+  .widgets:not(:has(.pollen)) .widget:nth-last-child(3) { grid-column: span 4; }
+  .widgets .widget:nth-last-child(-n+2) { grid-column: span 6; }
+}
+@media (min-width: 641px) and (max-width: 960px) {
+  .widgets:not(:has(.pollen)) .widget:nth-last-child(3),
+  .widgets .widget:nth-last-child(-n+2) { grid-column: span 2; }
+}
+@media (max-width: 640px) {
+  .widgets { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .widgets .widget:not(.daily, .hourly) { grid-column: span 3; }
+  .widgets:not(:has(.pollen)) .widget:nth-child(n+7):nth-child(-n+9) {
+    grid-column: span 2; padding: 10px 6px; font-size: 15px;
+  }
+}
