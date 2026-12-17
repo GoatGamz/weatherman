@@ -1,14 +1,23 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { metric } from "../utils/metric.js";
 import HourChart from "./HourChart.jsx";
 
-export default function MetricPanel({ name, nextHour, weather, daily, air, hourly, close }) {
+export default function MetricPanel({ name, nextHour, trigger, weather, daily, air, hourly, close }) {
   const ref = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
+    const rect = trigger.getBoundingClientRect();
+    const width = 340, height = Math.min(dialog.scrollHeight, innerHeight - 16), gap = 10;
+    let left = rect.right + gap, top = rect.top, origin = "left top";
+    if (left + width > innerWidth - 8) { left = rect.left - width - gap; origin = "right top"; }
+    if (left < 8) { left = Math.min(Math.max(8, rect.left), innerWidth - width - 8); top = rect.bottom + gap; origin = "center top"; }
+    top = Math.min(Math.max(8, top), innerHeight - height - 8);
+    dialog.style.left = left + "px";
+    dialog.style.top = top + "px";
+    dialog.style.setProperty("--pop-origin", origin);
     return () => dialog.close();
-  }, []);
+  }, [trigger]);
   const { hours, values, format, value, range, explanation, wind, gusts } = metric(name, weather, daily, air, hourly);
   const available = values.filter(Number.isFinite);
   return <dialog ref={ref} role="dialog" aria-labelledby="metric-name" className="metric-panel"

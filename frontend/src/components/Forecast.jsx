@@ -130,7 +130,7 @@ export default function Forecast({ visible, extras, place, weather, hourly, dail
   <section onClick={openCard} className={visible.join() === defaults.slice(2).join() ? "widgets" : "widgets custom"} aria-label="Forecast and details">
     {visible.map(name => <Fragment key={name}>{cards[name]}</Fragment>)}
   </section>
-  {selected && <MetricPanel name={selected.name} nextHour={selected.nextHour} weather={weather} daily={daily} hourly={hourly} air={air}
+  {selected && <MetricPanel name={selected.name} trigger={selected.trigger} nextHour={selected.nextHour} weather={weather} daily={daily} hourly={hourly} air={air}
     close={() => {
       setSelected(null);
       requestAnimationFrame(() => selected.trigger.focus({ preventScroll: true }));
