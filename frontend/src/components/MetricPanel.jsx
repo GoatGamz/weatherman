@@ -10,16 +10,50 @@ export default function MetricPanel({ name, nextHour, trigger, day, dayHours, lo
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
-    const rect = trigger.getBoundingClientRect();
-    const width = 340, height = Math.min(dialog.scrollHeight, innerHeight - 16), gap = 10;
-    let left = rect.right + gap, top = rect.top, origin = "left top";
-    if (left + width > innerWidth - 8) { left = rect.left - width - gap; origin = "right top"; }
-    if (left < 8) { left = Math.min(Math.max(8, rect.left), innerWidth - width - 8); top = rect.bottom + gap; origin = "center top"; }
-    top = Math.min(Math.max(8, top), innerHeight - height - 8);
-    dialog.style.setProperty("--pop-left", left + "px");
-    dialog.style.setProperty("--pop-top", top + "px");
-    dialog.style.setProperty("--pop-origin", origin);
-    return () => dialog.close();
+    const tile = trigger.closest(".forecast-day, .widget") ?? trigger;
+    const padding = document.body.style.paddingBottom;
+    function position() {
+      if (innerWidth < 640) return;
+      const rect = tile.getBoundingClientRect();
+      const width = dialog.offsetWidth;
+      const gap = 10;
+      const lastLeft = innerWidth - width - 16;
+      const lastTop = innerHeight - dialog.offsetHeight - 16;
+      let left = rect.right + gap;
+      let top = Math.max(16, Math.min(rect.top, lastTop));
+      let origin = "left top";
+      if (left > lastLeft) {
+        left = rect.left - width - gap;
+        origin = "right top";
+      }
+      if (left < 16) {
+        left = Math.max(16, Math.min(rect.left, lastLeft));
+        origin = "center top";
+        // Make room below even the last tile, without sliding over it.
+        const shift = rect.bottom + gap - lastTop;
+        if (shift > 0) {
+          document.body.style.paddingBottom = innerHeight + "px";
+          window.scrollBy(0, Math.ceil(shift));
+        }
+        top = Math.max(16, tile.getBoundingClientRect().bottom + gap);
+      }
+      dialog.style.setProperty("--pop-left", left + "px");
+      dialog.style.setProperty("--pop-top", top + "px");
+      dialog.style.setProperty("--pop-origin", origin);
+    }
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(dialog);
+    observer.observe(tile);
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position);
+      document.body.style.paddingBottom = padding;
+      dialog.close();
+    };
   }, [trigger]);
   const { hours, values, format, value, current, high, low, peakTime, explanation, wind, gusts } = metric(name, weather, daily, air, hourly);
   const available = values.filter(Number.isFinite);
