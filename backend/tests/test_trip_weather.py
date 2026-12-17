@@ -129,3 +129,16 @@ def test_weather_history(client, weather_api):
     assert days["2024-02-29"]["low"] == 29
     assert weather_api.call_args.args[0] == ARCHIVE
     assert weather_api.call_args.kwargs["params"]["temperature_unit"] == "fahrenheit"
+
+
+@pytest.mark.parametrize("unit,high", [("fahrenheit", 67.5), ("celsius", 19.7)])
+def test_piscataway_archive_units(client, upstream, unit, high):
+    day = "2026-12-07"
+    data = {"daily": {"time": [day], "temperature_2m_max": [high], "temperature_2m_min": [5],
+                      "precipitation_sum": [0], "weather_code": [1]}}
+    upstream.return_value = httpx.Response(200, json=data, request=upstream.return_value.request)
+    result = client.get(f"/api/weather/history?lat=40.49927&lon=-74.39904&units={unit}&start={day}&end={day}")
+    params = upstream.call_args.kwargs["params"]
+    assert (params["latitude"], params["longitude"]) == (40.49927, -74.39904)
+    assert params["temperature_unit"] == unit
+    assert result.json()[day]["high"] == high
