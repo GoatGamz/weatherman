@@ -5,8 +5,8 @@ import { formatDate } from "../utils/formatDate.js";
 import "./Sidebar.css";
 
 const upcoming = [
-  "Edit home page", "Calendar & history", "Map tool", "Saved places",
-  "Rain & weather alerts", "Air quality", "Packing guide",
+  "Edit home page", "Calendar & history",
+  "Rain next hour", "Packing guide",
   "Add to calendar", "Weatherman tips", "Trip map", "Home report",
   "Themes & accessibility settings", "Help & shortcuts",
 ];
