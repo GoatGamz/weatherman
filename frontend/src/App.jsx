@@ -170,7 +170,10 @@ export default function App() {
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (weather) content = <CurrentWeather layout={layout} units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
+  else if (weather) content = <>
+    <CurrentWeather layout={layout} units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />
+    <MapTool weather={weather} units={units} place={place} places={places} openPlace={openPlace} navigate={navigate} />
+  </>;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
   const unitControls = (

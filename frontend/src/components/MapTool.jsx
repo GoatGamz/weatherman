@@ -5,7 +5,8 @@ import { listTrips } from "../services/tripsApi.js";
 import { getCurrentWeather } from "../services/weatherApi.js";
 import "./MapTool.css";
 
-export default function MapTool({ units, place, places, openPlace, navigate }) {
+export default function MapTool({ weather, units, place, places, openPlace, navigate }) {
+  const compact = Boolean(weather);
   const container = useRef(null);
   const map = useRef(null);
   const [trips, setTrips] = useState([]);
@@ -13,21 +14,22 @@ export default function MapTool({ units, place, places, openPlace, navigate }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    listTrips(controller.signal).then(setTrips).catch(() => {
+    if (!compact) listTrips(controller.signal).then(setTrips).catch(() => {
       if (!controller.signal.aborted) setError("Trip markers are unavailable.");
     });
-    const view = L.map(container.current);
+    const view = L.map(container.current, { scrollWheelZoom: !compact });
     map.current = view;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(view);
-    view.fitWorld();
+    if (compact) view.setView([place.latitude, place.longitude], 9);
+    else view.fitWorld();
     return () => {
       controller.abort();
       view.remove();
     };
-  }, [place]);
+  }, [place, compact]);
 
   useEffect(() => {
     const layer = L.layerGroup().addTo(map.current);
@@ -39,6 +41,7 @@ export default function MapTool({ units, place, places, openPlace, navigate }) {
       groups.get(key).items.push({ kind, label, open });
     }
     for (const saved of places ?? []) {
+      if (compact && map.current.distance([place.latitude, place.longitude], [saved.latitude, saved.longitude]) > 50000) continue;
       add(saved, "place", saved.name, () => openPlace(saved));
     }
     for (const trip of trips) {
@@ -50,7 +53,7 @@ export default function MapTool({ units, place, places, openPlace, navigate }) {
     const view = map.current;
     const points = Array.from(groups.values(), group => group.point);
     function fitMarkers() {
-      if (points.length) view.fitBounds(points, { padding: [46, 46], maxZoom: 14, animate: false });
+      if (!compact && points.length) view.fitBounds(points, { padding: [46, 46], maxZoom: 14, animate: false });
       separate();
     }
     const controller = new AbortController();
@@ -58,9 +61,10 @@ export default function MapTool({ units, place, places, openPlace, navigate }) {
     for (const { point, items } of groups.values()) {
       const first = items[0];
       const title = items.map(item => item.label).join(", ");
+      const current = compact && point[0] === place.latitude && point[1] === place.longitude;
       const icon = L.divIcon({
-        className: "map-pin " + first.kind, iconSize: [32, 32],
-        html: items.length > 1 ? String(items.length) : first.kind === "place" ? "📍" : "🧳",
+        className: current ? "map-pin current" : "map-pin " + first.kind, iconSize: current ? [62, 32] : [32, 32],
+        html: current ? Math.round(weather.temperature) + (units === "fahrenheit" ? "°F" : "°C") : items.length > 1 ? String(items.length) : first.kind === "place" ? "📍" : "🧳",
       });
       const marker = L.marker(point, { icon, title }).addTo(layer);
       marker.getElement().setAttribute("aria-label", title);
@@ -113,7 +117,12 @@ export default function MapTool({ units, place, places, openPlace, navigate }) {
       view.off("zoomend", separate);
       layer.remove();
     };
-  }, [place, places, trips, openPlace, navigate, units]);
+  }, [place, places, trips, openPlace, navigate, units, compact, weather]);
+
+  if (compact) return <section className="home-map">
+    <div><h2>Map</h2><button onClick={() => navigate("map")}>Open map →</button></div>
+    <div className="place-map" ref={container} aria-label="Current place and nearby saved places" />
+  </section>;
 
   return <main>
     <h1>Map tool</h1>
