@@ -1,3 +1,6 @@
+from datetime import date
+
+from app.services.trip_weather import history
 from typing import Literal
 
 from fastapi import APIRouter, Query
@@ -38,3 +41,13 @@ async def daily_weather(
 @router.get("/api/weather/air")
 async def air_quality(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180)):
     return await get_air_quality(lat, lon)
+
+
+@router.get("/api/weather/history")
+async def weather_history(
+    start: date, end: date,
+    lat: float = Query(ge=-90, le=90),
+    lon: float = Query(ge=-180, le=180),
+    units: Literal["fahrenheit", "celsius"] = "fahrenheit",
+):
+    return await history(lat, lon, start, end, units)

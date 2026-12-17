@@ -1,3 +1,4 @@
+import Calendar from "./components/Calendar.jsx";
 import MapTool from "./components/MapTool.jsx";
 import SavedPlaces from "./components/SavedPlaces.jsx";
 import { placesApi } from "./services/placesApi.js";
@@ -126,7 +127,7 @@ export default function App() {
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (weather) content = <CurrentWeather air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
+  else if (weather) content = <CurrentWeather units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
   const unitControls = (
@@ -169,7 +170,10 @@ export default function App() {
       {menuOpen && <Sidebar places={places} openPlace={openPlace} view={page.view} navigate={navigate} unitControls={unitControls}
         onClose={() => setMenuOpen(false)} />}
       {placesError && <div role="alert">{placesError} <button onClick={() => changePlaces()}>Retry</button></div>}
-      {page.view === "map" ?
+      {page.view === "calendar" ? (place ?
+        <Calendar place={place} units={units} today={new Date().toLocaleDateString("en-CA", { timeZone: weather?.timezone })} /> :
+        <main><h1>Calendar &amp; history</h1><button onClick={() => navigate("home")}>Choose a location on Home ›</button></main>)
+        : page.view === "map" ?
         <MapTool units={units} place={place} places={places} openPlace={openPlace} navigate={navigate} />
         : page.view === "places" ?
         <SavedPlaces places={places} units={units} openPlace={openPlace} change={changePlaces} busy={saving} />

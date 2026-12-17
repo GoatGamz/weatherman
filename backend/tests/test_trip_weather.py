@@ -116,3 +116,16 @@ def test_december_trip_uses_typical_for_missing_forecast(client, trip_data, weat
     if missing == "gap":
         expected[3:5] = ["typical", "forecast"]
     assert [day["source"] for day in days] == expected
+
+
+def test_weather_history(client, weather_api):
+    url = "/api/weather/history?lat=40&lon=-74&units=fahrenheit"
+    for start, end in [("1939-12-31", "1940-01-01"), ("2020-02-01", "2020-01-01"),
+                       ("2020-01-01", "2020-02-01")]:
+        assert client.get(f"{url}&start={start}&end={end}").status_code == 422
+    weather_api.assert_not_called()
+    days = client.get(url + "&start=2024-02-01&end=2024-02-29").json()
+    assert len(days) == 29
+    assert days["2024-02-29"]["low"] == 29
+    assert weather_api.call_args.args[0] == ARCHIVE
+    assert weather_api.call_args.kwargs["params"]["temperature_unit"] == "fahrenheit"
