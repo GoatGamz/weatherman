@@ -1,3 +1,4 @@
+import Weatherman from "./Weatherman.jsx";
 import { LastYear } from "./Calendar.jsx";
 import { useState } from "react";
 import { weatherAlerts } from "../utils/weatherAlerts.js";
@@ -16,6 +17,7 @@ export default function CurrentWeather({ place, weather, hourly, daily, air, uni
         <button aria-label="Dismiss forecast alert" onClick={() => setDismissed(true)}>×</button>
       </div>}
       <section className="hero">
+        <Weatherman weather={weather} />
         <div className="place-context">
           📍 {place.country || "Current weather"}
         </div>
