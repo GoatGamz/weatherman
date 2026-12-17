@@ -44,3 +44,11 @@ def test_invalid_forecast(client, upstream, path):
     upstream.assert_not_called()
     upstream.return_value = httpx.Response(200, json={}, request=upstream.return_value.request)
     assert client.get(url + "?lat=0&lon=0").status_code == 502
+
+
+def test_air_quality(client, upstream):
+    data = {"current": {"us_aqi": 42, "grass_pollen": 0, "olive_pollen": 2.5, "birch_pollen": None}}
+    upstream.return_value = httpx.Response(200, json=data, request=upstream.return_value.request)
+    assert client.get("/api/weather/air?lat=45&lon=2").json() == {
+        "us_aqi": 42, "pollen": {"grass": 0, "olive": 2.5},
+    }

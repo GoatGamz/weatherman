@@ -28,3 +28,7 @@ export function getHourlyWeather({ latitude, longitude }, units, signal) {
 export function getDailyWeather({ latitude, longitude }, units, signal) {
   return request("weather/daily", { lat: latitude, lon: longitude, units }, signal);
 }
+
+export function getAirQuality({ latitude, longitude }, units, signal) {
+  return request("weather/air", { lat: latitude, lon: longitude }, signal);
+}

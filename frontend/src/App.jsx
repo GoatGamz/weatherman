@@ -7,7 +7,7 @@ import Trips from "./components/Trips.jsx";
 import AboutFooter from "./components/AboutFooter.jsx";
 import SearchBar from "./components/SearchBar.jsx";
 import CurrentWeather from "./components/CurrentWeather.jsx";
-import { getCurrentWeather, getDailyWeather, getHourlyWeather, errorMessage } from "./services/weatherApi.js";
+import { getAirQuality, getCurrentWeather, getDailyWeather, getHourlyWeather, errorMessage } from "./services/weatherApi.js";
 
 export default function App() {
   const [page, setPage] = useState({ view: "home" });
@@ -25,6 +25,7 @@ export default function App() {
   const [weather, setWeather] = useState(null);
   const [hourly, setHourly] = useState(null);
   const [daily, setDaily] = useState(null);
+  const [air, setAir] = useState(null);
   const [error, setError] = useState("");
   const [findingLocation, setFindingLocation] = useState(false);
   const [searchKey, setSearchKey] = useState(0);
@@ -110,6 +111,7 @@ export default function App() {
     }
     load(getHourlyWeather, setHourly);
     load(getDailyWeather, setDaily);
+    load(getAirQuality, setAir);
     getCurrentWeather(place, units, signal)
       .then(data => {
         if (!signal.aborted) setWeather(data);
@@ -123,7 +125,7 @@ export default function App() {
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (weather) content = <CurrentWeather place={place} weather={weather} hourly={hourly} daily={daily} />;
+  else if (weather) content = <CurrentWeather air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
   const unitControls = (

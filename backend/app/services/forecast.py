@@ -87,3 +87,24 @@ async def get_daily(lat, lon, units):
             for i, day in enumerate(days.time)
         ],
     }
+
+
+POLLEN = ("alder", "birch", "grass", "mugwort", "olive", "ragweed")
+
+
+class AirQuality(BaseModel):
+    current: dict[str, FiniteFloat | str | None]
+
+
+async def get_air_quality(lat, lon):
+    data = await fetch("https://air-quality-api.open-meteo.com/v1/air-quality", {
+        "latitude": lat, "longitude": lon,
+        "current": ",".join(["us_aqi", *(f"{plant}_pollen" for plant in POLLEN)]),
+    }, AirQuality)
+    pollen = {}
+    for plant in POLLEN:
+        count = data.current.get(f"{plant}_pollen")
+        if isinstance(count, float):
+            pollen[plant] = count
+    aqi = data.current.get("us_aqi")
+    return {"us_aqi": round(aqi) if isinstance(aqi, float) else None, "pollen": pollen}

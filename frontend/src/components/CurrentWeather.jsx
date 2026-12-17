@@ -1,7 +1,7 @@
 import Forecast from "./Forecast.jsx";
 import { weatherIcon } from "../utils/weatherIcons.js";
 
-export default function CurrentWeather({ place, weather, hourly, daily }) {
+export default function CurrentWeather({ place, weather, hourly, daily, air }) {
   const { temperature, condition, high, low } = weather;
   return (
     <>
@@ -16,7 +16,7 @@ export default function CurrentWeather({ place, weather, hourly, daily }) {
         </div>
         <div>H: {Math.round(high)}° · L: {Math.round(low)}°</div>
       </section>
-      <Forecast weather={weather} hourly={hourly} daily={daily} />
+      <Forecast air={air} weather={weather} hourly={hourly} daily={daily} />
     </>
   );
 }
