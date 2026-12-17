@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getRain } from "../services/weatherApi.js";
 
-export default function Rain({ place }) {
+export default function Rain({ heading, place }) {
   const [bins, setBins] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -13,7 +13,7 @@ export default function Rain({ place }) {
   const valid = bins?.length === 4 && bins.every(Number.isFinite);
   const first = bins?.findIndex(value => value > 0);
   return <div className="widget rain">
-    <h2>Rain next hour</h2>
+    {heading(valid ? bins.reduce((sum, mm) => sum + mm, 0) : null)}
     {!valid ? (bins ? "Unavailable" : "Loading…") : <>
       <div className="rainbars">{bins.map((mm, i) =>
         <i key={i} title={`${i * 15}–${i * 15 + 15} min · ${mm} mm`}
