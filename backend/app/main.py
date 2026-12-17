@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.database import create_tables
-from app.routes import locations, trips, weather
+from app.routes import locations, places, trips, weather
 
 
 @asynccontextmanager
@@ -16,6 +16,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Weather App API", version="0.1.0", lifespan=lifespan)
 app.include_router(trips.router)
 app.include_router(locations.router)
+app.include_router(places.router)
 app.include_router(weather.router)
 
 

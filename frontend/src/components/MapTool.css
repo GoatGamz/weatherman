@@ -1,0 +1,19 @@
+.place-map {
+  height: 65dvh;
+  min-height: 320px;
+  border-radius: 18px;
+  isolation: isolate;
+  z-index: 0;
+}
+.map-pin {
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #1552ad;
+  color: white;
+  font: bold 16px system-ui;
+  box-shadow: 0 2px 8px #16325466;
+}
+.map-pin.trip { background: #542292; }
+.place-map .leaflet-popup button { display: block; color: #164483; padding: 10px; text-align: left; }
