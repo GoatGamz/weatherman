@@ -1,3 +1,4 @@
+import Sidebar from "./components/Sidebar.jsx";
 import { useEffect, useRef, useState } from "react";
 import { getLocation, hasLocationPermission } from "./services/geolocation.js";
 import Trips from "./components/Trips.jsx";
@@ -7,7 +8,16 @@ import CurrentWeather from "./components/CurrentWeather.jsx";
 import { getCurrentWeather, errorMessage } from "./services/weatherApi.js";
 
 export default function App() {
-  const [showTrips, setShowTrips] = useState(false);
+  const [page, setPage] = useState({ view: "home" });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const showTrips = page.view !== "home";
+
+  function navigate(view, trip) {
+    setPage({ view, trip });
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
+  }
+
   const [place, setPlace] = useState(null);
   const [units, setUnits] = useState("fahrenheit");
   const [weather, setWeather] = useState(null);
@@ -72,10 +82,22 @@ export default function App() {
   else if (weather) content = <CurrentWeather place={place} weather={weather} />;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
+  const unitControls = (
+    <div className="units" role="group" aria-label="Temperature unit">
+      {["fahrenheit", "celsius"].map(unit => (
+        <button key={unit} aria-pressed={units === unit} onClick={() => setUnits(unit)}>
+          {unit === "fahrenheit" ? "°F" : "°C"}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <>
       <header>
-        <strong className="brand">Weatherman</strong>
+        <button className="icon" aria-label="Menu" aria-haspopup="dialog"
+          aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>☰</button>
+        <strong className="brand">🌦️ Weatherman</strong>
         {!showTrips && <div className="location-search">
           <button className="locate" aria-label="Use my location" aria-pressed={isCurrent}
             disabled={findingLocation} onClick={findLocation}>
@@ -87,19 +109,15 @@ export default function App() {
           </button>
           <SearchBar key={searchKey} onSelect={selectPlace} />
         </div>}
-        <div className="units" role="group" aria-label="Temperature unit">
-          {["fahrenheit", "celsius"].map(unit => (
-            <button key={unit} aria-pressed={units === unit} onClick={() => setUnits(unit)}>
-              {unit === "fahrenheit" ? "°F" : "°C"}
-            </button>
-          ))}
-        </div>
-        <nav aria-label="Main">
-          <button aria-current={!showTrips ? "page" : undefined} onClick={() => setShowTrips(false)}>Weather</button>
-          <button aria-current={showTrips ? "page" : undefined} onClick={() => setShowTrips(true)}>My trips</button>
-        </nav>
+        {unitControls}
+        {!showTrips && <button className="icon saved-places" disabled
+          aria-label="Saved places (coming soon)" title="Saved places · Coming soon">📌</button>}
       </header>
-      {showTrips ? <Trips units={units} /> : <main aria-live="polite">{content}</main>}
+      {menuOpen && <Sidebar view={page.view} navigate={navigate} unitControls={unitControls}
+        onClose={() => setMenuOpen(false)} />}
+      {showTrips
+        ? <Trips key={page.view + (page.trip?.id ?? "")} units={units} page={page} navigate={navigate} />
+        : <main aria-live="polite">{content}</main>}
       <AboutFooter />
     </>
   );

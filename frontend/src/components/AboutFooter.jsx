@@ -2,8 +2,8 @@ export default function AboutFooter() {
   return (
     <footer className="about-footer">
       <strong>Built by Rohan Deshide</strong>
-      <section>
-        <h2>About PM Accelerator</h2>
+      <details>
+        <summary>About PM Accelerator</summary>
         <p>
           Product Manager Accelerator (PM Accelerator) is a career program,
           founded in 2020 and based in Boston, that supports product managers
@@ -16,7 +16,7 @@ export default function AboutFooter() {
           at{" "}
           <a href="https://www.pmaccelerator.io/">https://www.pmaccelerator.io/</a>.
         </p>
-      </section>
+      </details>
     </footer>
   );
 }

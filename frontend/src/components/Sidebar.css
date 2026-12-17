@@ -1,0 +1,77 @@
+body:has(.sidebar[open]) { overflow: hidden; }
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: 272px;
+  height: 100dvh;
+  max-width: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  color: #0f172a;
+  background: rgb(250 251 253 / 94%);
+  backdrop-filter: blur(20px);
+  box-shadow: 6px 0 28px #082e5a22;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.sidebar::backdrop { background: #071d3c24; }
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar[open] { animation: slide-in .28s cubic-bezier(.2,.8,.2,1); }
+  @keyframes slide-in { from { transform: translateX(-100%); } }
+}
+@media (max-width: 760px) { .sidebar { width: 100%; } }
+
+.sidebar-top, .settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #0f172a17;
+}
+.sidebar .brand { font-size: 17px; }
+.sidebar .icon { border-color: #0f172a20; color: inherit; flex: none; }
+.sidebar .icon:last-child { width: 34px; height: 34px; }
+.sidebar :focus-visible { outline-color: #2563eb; }
+.sidebar .units { background: #dbe6f8; }
+.sidebar .units button { color: #134c99; }
+.settings { justify-content: space-between; font-size: 14px; }
+
+.sidebar nav { padding: 8px; border-bottom: 1px solid #0f172a17; }
+.sidebar nav button, .sidebar-body button {
+  display: block;
+  width: 100%;
+  height: auto;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.sidebar button:enabled:hover, .sidebar [aria-current] { background: #2563eb19; }
+.sidebar-body { padding: 10px 14px 24px; }
+.sidebar-body h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin: 12px 2px 8px;
+  color: #52637b;
+}
+.sidebar-body .mini-trip {
+  margin-bottom: 8px;
+  border: 1px solid #0f172a20;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.sidebar-body small, .sidebar-body p {
+  display: block;
+  margin: 3px 0 0;
+  color: #52637b;
+  font-size: 12.5px;
+}
+.sidebar-body .all-trips { border: 1px solid #0f172a20; text-align: center; color: #1754b6; margin-top: 10px; }
+.sidebar-body button:disabled { cursor: default; color: #64748b; font-size: 13px; padding: 7px 2px; }
