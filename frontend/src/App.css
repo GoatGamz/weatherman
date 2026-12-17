@@ -166,9 +166,9 @@ small { font-size: .65em; }
   .weatherman { display: none; }
 }
 
-body:has(.hero[data-sky="cloudy"]) { background: linear-gradient(#455776, #788ba5 50%, #b7c2cf); }
-body:has(.hero[data-sky="rain"]) { background: linear-gradient(#26313f, #3d4a5c 50%, #5a687b); }
-body:has(.hero[data-sky="night"]) { background: linear-gradient(#050817, #15133d 55%, #2a2663); }
-body:has(.hero[data-sky="snow"]) { background: linear-gradient(#465e80, #95abc4 50%, #e6ecf2); }
-body:has(.hero) header { background: #14294220; }
-body:has(.hero[data-sky="snow"]) .widget { background: #193e69b3; }
+body:has(header[data-sky="cloudy"]) { background: linear-gradient(#455776, #788ba5 50%, #b7c2cf); }
+body:has(header[data-sky="rain"]) { background: linear-gradient(#26313f, #3d4a5c 50%, #5a687b); }
+body:has(header[data-sky="night"]) { background: linear-gradient(#050817, #15133d 55%, #2a2663); }
+body:has(header[data-sky="snow"]) { background: linear-gradient(#465e80, #95abc4 50%, #e6ecf2); }
+body:has(header) header { background: #14294220; }
+body:has(header[data-sky="snow"]) .widget { background: #193e69b3; }

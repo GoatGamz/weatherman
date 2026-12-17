@@ -1,3 +1,4 @@
+import { weatherScene } from "./utils/weatherScene.js";
 import Calendar from "./components/Calendar.jsx";
 import MapTool from "./components/MapTool.jsx";
 import SavedPlaces from "./components/SavedPlaces.jsx";
@@ -142,7 +143,7 @@ export default function App() {
 
   return (
     <>
-      <header>
+      <header data-sky={weather ? weatherScene(weather).sky : "clear"}>
         <button className="icon" aria-label="Menu" aria-haspopup="dialog"
           aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>☰</button>
         <strong className="brand">🌦️ Weatherman</strong>
