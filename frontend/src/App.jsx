@@ -1,4 +1,5 @@
 import "./sky.css";
+import Sky from "./components/Sky.jsx";
 import { readRoute, routeFor } from "./utils/routes.js";
 import Compare from "./components/Compare.jsx";
 import LayoutEditor, { readLayout } from "./components/LayoutEditor.jsx";
@@ -189,7 +190,7 @@ export default function App() {
   const scene = weather && weatherScene(weather);
   return (
     <>
-      <div aria-hidden="true" className={"sky " + (scene?.effect ?? "")} />
+      <Sky effect={scene?.effect} code={weather?.weather_code} />
       <header data-sky={scene?.sky ?? "clear"}>
         <button className="icon" aria-label="Menu" aria-haspopup="dialog"
           aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>☰</button>

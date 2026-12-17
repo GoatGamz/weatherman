@@ -25,3 +25,11 @@ export function weatherScene({ weather_code: code, is_day, temperature, units })
   else if (code >= 2) effect = "cloudy";
   return { outfit, sky, effect };
 }
+
+export function particleCount(code) {
+  if ([51, 56, 77].includes(code)) return 26;
+  if ([53, 61, 66, 71, 80, 85].includes(code)) return 52;
+  if ([55, 57, 63, 73, 81, 95, 96].includes(code)) return 98;
+  if ([65, 67, 75, 82, 86, 99].includes(code)) return 164;
+  return 0;
+}

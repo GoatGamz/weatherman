@@ -42,25 +42,45 @@
   animation: drift 55s linear infinite;
 }
 .sky.fog::before { filter: blur(34px); background-size: 400px 115px; background-color: #c5d6e326; }
-.sky:is(.rain,.downpour,.storm,.snow)::before {
-  inset: -180px -60px;
-  background-size: 49px 120px;
-  background-image: radial-gradient(ellipse 1px 16px, #deefffa6, transparent);
-  transform: skew(-10deg);
-  animation: falling 1s linear infinite;
+.sky:has(.particles) { background: linear-gradient(165deg, #1c3045, #47596c 62%, #667784); }
+body:has(header[data-sky="night"]) .sky:has(.particles) { background: linear-gradient(#071220, #283b52); }
+.sky:has(.particles)::before {
+  inset: -40px -400px;
+  background: radial-gradient(ellipse at 30% 24%, #c9d6e44a, transparent 56%),
+    radial-gradient(ellipse at 72% 62%, #12203070, transparent 60%);
+  background-size: 400px 340px;
+  filter: blur(30px);
+  animation: drift 34s linear infinite;
 }
-.sky:is(.downpour,.storm)::before { background-size: 23px 60px; animation-duration: .52s; }
-.sky.snow::before {
-  background: radial-gradient(circle, #fffe 2px, transparent 3px) 0 0 / 67px 60px,
-    radial-gradient(circle, #fff9 1px, transparent 2px) 18px 7px / 47px 40px;
-  animation-duration: 5s;
+.particles { position: absolute; inset: 0; }
+.particles i {
+  position: absolute;
+  top: -36px;
+  border-radius: 50%;
+  background: #fff;
+  animation: fall linear infinite;
+}
+.particles .drop { background: linear-gradient(transparent, #def1ff); rotate: 7deg; }
+.particles .pellet { animation-name: bounce; box-shadow: 0 0 3px white; }
+.particles .flake { animation-name: float-down; }
+@keyframes fall { to { transform: translateY(calc(102dvh + 50px)); } }
+@keyframes bounce {
+  78% { transform: translate(-9dvh, calc(100dvh + 25px)); }
+  88% { transform: translate(-10dvh, 93dvh); }
+  100% { transform: translate(-11dvh, calc(100dvh + 45px)); }
+}
+@keyframes float-down {
+  30% { transform: translate(var(--sway), 32dvh); }
+  65% { transform: translate(calc(-1 * var(--sway)), 68dvh); }
+  100% { transform: translate(-6dvh, calc(100dvh + 45px)); }
 }
 .sky.storm::after { inset: 0; background: #e8ebff; opacity: 0; animation: lightning 12s infinite; }
 @keyframes rays { to { transform: rotate(360deg); } }
 @keyframes twinkle { from { opacity: .25; } to { opacity: .8; } }
 @keyframes drift { to { transform: translateX(400px); } }
-@keyframes falling { to { translate: 0 120px; } }
+
 @keyframes lightning { 0%, 79%, 83%, 100% { opacity: 0; } 80% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) {
   .sky::before, .sky::after { animation: none !important; }
+  .particles i { animation-play-state: paused; }
 }

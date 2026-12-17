@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { weatherScene } from "../src/utils/weatherScene.js";
+import { weatherScene, particleCount } from "../src/utils/weatherScene.js";
 
 test("weather and temperature select the character outfit", () => {
   for (const [weather_code, temperature, is_day, expected] of [
@@ -54,5 +54,13 @@ test("all Open-Meteo condition codes have day and night symbols", () => {
       assert.notEqual(icon, "❓");
       if (code === 45 || code === 48) assert.equal(icon, "🌫️");
     }
+  }
+});
+
+test("precipitation density follows intensity for rain, hail and snow", () => {
+  assert.equal(particleCount(48), 0);
+  for (const group of [[51, 61, 65], [71, 73, 75], [96, 99]]) {
+    const counts = group.map(particleCount);
+    assert.ok(counts.every((n, i) => n > (counts[i - 1] ?? 0)));
   }
 });
