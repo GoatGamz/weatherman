@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from fastapi import HTTPException
 from pydantic import BaseModel, FiniteFloat, model_validator
 
 from app.services.open_meteo import fetch
@@ -8,6 +9,15 @@ URL = "https://api.open-meteo.com/v1/forecast"
 
 
 class Hours(BaseModel):
+    apparent_temperature: list[FiniteFloat | None]
+    relative_humidity_2m: list[FiniteFloat | None]
+    wind_speed_10m: list[FiniteFloat | None]
+    wind_direction_10m: list[FiniteFloat | None]
+    wind_gusts_10m: list[FiniteFloat | None]
+    uv_index: list[FiniteFloat | None]
+    visibility: list[FiniteFloat | None]
+    pressure_msl: list[FiniteFloat | None]
+    precipitation: list[FiniteFloat | None]
     time: list[datetime]
     temperature_2m: list[FiniteFloat]
     weather_code: list[int]
@@ -16,8 +26,8 @@ class Hours(BaseModel):
 
     @model_validator(mode="after")
     def check_hours(self):
-        if any(len(values) != 24 for _, values in self):
-            raise ValueError("Expected 24 hourly readings.")
+        if any(len(values) != len(self.time) for _, values in self):
+            raise ValueError("Inconsistent hourly readings.")
         return self
 
 
@@ -56,19 +66,19 @@ class DailyForecast(BaseModel):
     current: Details
 
 
-async def get_hourly(lat, lon, units):
+async def get_hourly(lat, lon, units, include_past=False):
     data = await fetch(URL, {
         "latitude": lat, "longitude": lon, "temperature_unit": units, "timezone": "auto",
-        "forecast_hours": 24,
-        "hourly": "temperature_2m,weather_code,precipitation_probability,is_day",
+        "forecast_hours": 24, "past_hours": 24 if include_past else 0,
+        "wind_speed_unit": "mph" if units == "fahrenheit" else "kmh",
+        "hourly": ",".join(field for field in Hours.model_fields if field != "time"),
     }, HourlyForecast)
     hours = data.hourly
-    return [
-        {"time": time, "temperature": hours.temperature_2m[i],
-         "weather_code": hours.weather_code[i], "is_day": hours.is_day[i],
-         "rain_chance": hours.precipitation_probability[i]}
-        for i, time in enumerate(hours.time)
-    ]
+    if len(hours.time) != (48 if include_past else 24):
+        raise HTTPException(502, "Hourly weather is temporarily unavailable.")
+    names = {"temperature_2m": "temperature", "precipitation_probability": "rain_chance"}
+    return [{names.get(key, key): values[i] for key, values in hours}
+            for i in range(len(hours.time))]
 
 
 async def get_daily(lat, lon, units):
@@ -99,14 +109,28 @@ async def get_daily(lat, lon, units):
 POLLEN = ("alder", "birch", "grass", "mugwort", "olive", "ragweed")
 
 
+class AirHours(BaseModel):
+    time: list[datetime]
+    us_aqi: list[FiniteFloat | None]
+    pollen: dict[str, list[FiniteFloat | None]] = {}
+
+    @model_validator(mode="before")
+    @classmethod
+    def collect_pollen(cls, data):
+        return {**data, "pollen": {k: v for k, v in data.items() if k.endswith("_pollen")}}
+
+
 class AirQuality(BaseModel):
+    hourly: AirHours | None = None
     current: dict[str, FiniteFloat | str | None]
 
 
 async def get_air_quality(lat, lon):
+    fields = ",".join(["us_aqi", *(f"{plant}_pollen" for plant in POLLEN)])
     data = await fetch("https://air-quality-api.open-meteo.com/v1/air-quality", {
         "latitude": lat, "longitude": lon,
-        "current": ",".join(["us_aqi", *(f"{plant}_pollen" for plant in POLLEN)]),
+        "current": fields, "hourly": fields, "timezone": "auto",
+        "past_hours": 24, "forecast_hours": 24,
     }, AirQuality)
     pollen = {}
     for plant in POLLEN:
@@ -114,7 +138,15 @@ async def get_air_quality(lat, lon):
         if isinstance(count, float):
             pollen[plant] = count
     aqi = data.current.get("us_aqi")
-    return {"us_aqi": round(aqi) if isinstance(aqi, float) else None, "pollen": pollen}
+    result = {"us_aqi": round(aqi) if isinstance(aqi, float) else None, "pollen": pollen}
+    if data.hourly:
+        result["hours"] = []
+        for i, (time, value) in enumerate(zip(data.hourly.time, data.hourly.us_aqi)):
+            counts = [series[i] for series in data.hourly.pollen.values()
+                      if i < len(series) and series[i] is not None]
+            result["hours"].append({"time": time, "us_aqi": value,
+                                    "pollen": sum(counts) if counts else None})
+    return result
 
 
 class QuarterHours(BaseModel):

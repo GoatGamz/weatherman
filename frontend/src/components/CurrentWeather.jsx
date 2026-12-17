@@ -21,7 +21,7 @@ export default function CurrentWeather({ layout, place, weather, hourly, daily, 
       {display && <div className="speech" role="status" data-mode={display} data-severe={severe}>
         {close}
         {display === "bubble" ? <strong>⚠ Today · {reasons}</strong>
-          : whatToWear(weather, hourly?.error ? null : hourly)}
+          : whatToWear(weather, Array.isArray(hourly) ? hourly.slice(-24) : null)}
       </div>}
       <Weatherman weather={weather} />
     </div>,

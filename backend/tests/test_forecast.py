@@ -10,6 +10,10 @@ def test_forecasts(client, upstream, units):
         "temperature_2m": list(range(24)), "is_day": [0] * 12 + [1] * 12,
         "weather_code": [2] * 24, "precipitation_probability": [0] * 23 + [75],
     }
+    for field in ("apparent_temperature", "relative_humidity_2m", "wind_speed_10m",
+                  "wind_direction_10m", "wind_gusts_10m", "uv_index", "visibility",
+                  "pressure_msl", "precipitation"):
+        hourly[field] = [10] * 24
     daily = {
         "time": [f"2026-12-{day}" for day in range(16, 26)],
         "rain_sum": [25] * 10, "snowfall_sum": [0] * 10, "wind_gusts_10m_max": [60] * 10,
@@ -26,6 +30,12 @@ def test_forecasts(client, upstream, units):
     assert hours[-1]["temperature"] == 23 and hours[-1]["rain_chance"] == 75
     params = upstream.call_args.kwargs["params"]
     assert params["forecast_hours"] == 24 and params["temperature_unit"] == units
+    assert params["wind_speed_unit"] == ("mph" if units == "fahrenheit" else "kmh")
+    data["hourly"] = {key: values * 2 for key, values in hourly.items()}
+    upstream.return_value = httpx.Response(200, json=data, request=upstream.return_value.request)
+    detail = client.get("/api/weather/hourly" + query + "&include_past=true").json()
+    assert upstream.call_args.kwargs["params"]["past_hours"] == 24
+    assert len(detail) == 48 and detail[24]["wind_gusts_10m"] == 10
     result = client.get("/api/weather/daily" + query).json()
     assert len(result["days"]) == 10
     assert result["days"][0] == {"date": "2026-12-16", "high": 12, "low": -2,
@@ -48,9 +58,12 @@ def test_invalid_forecast(client, upstream, path):
 
 
 def test_air_quality(client, upstream):
-    data = {"current": {"us_aqi": 42, "grass_pollen": 0, "olive_pollen": 2.5, "birch_pollen": None}}
+    data = {"hourly": {"time": ["2026-12-16T12:00"], "us_aqi": [42],
+                       "grass_pollen": [1], "birch_pollen": [None]},
+            "current": {"us_aqi": 42, "grass_pollen": 0, "olive_pollen": 2.5, "birch_pollen": None}}
     upstream.return_value = httpx.Response(200, json=data, request=upstream.return_value.request)
     assert client.get("/api/weather/air?lat=45&lon=2").json() == {
+        "hours": [{"time": "2026-12-16T12:00:00", "us_aqi": 42, "pollen": 1}],
         "us_aqi": 42, "pollen": {"grass": 0, "olive": 2.5},
     }
 

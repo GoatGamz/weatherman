@@ -5,13 +5,13 @@ const bands = [
   [300, "Very unhealthy", "#8f3f97"], [Infinity, "Hazardous", "#7e0023"],
 ];
 
-export default function AirQuality({ air, pollenOnly }) {
+export default function AirQuality({ heading, air, pollenOnly }) {
   const aqi = air?.us_aqi;
   const band = aqi == null ? null : bands.find(([limit]) => aqi <= limit);
   const pollen = Object.entries(air?.pollen ?? {});
   return !pollenOnly ?
     <div className="widget">
-      <h2>US AQI</h2>
+      {heading}
       {band ? <>
         {aqi}
         <div className="air-label"><i style={{ background: band[2] }} />{band[1]}</div>
@@ -19,7 +19,7 @@ export default function AirQuality({ air, pollenOnly }) {
       <a className="air-credit" href="https://open-meteo.com/en/docs/air-quality-api">CAMS · Open-Meteo</a>
     </div>
     : pollen.length > 0 && <div className="widget pollen">
-      <h2>Pollen · grains/m³</h2>
+      {heading}
       {pollen.map(([plant, count]) => <div key={plant}>{plant} <b>{count}</b></div>)}
     </div>;
 }

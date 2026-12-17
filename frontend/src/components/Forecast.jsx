@@ -1,5 +1,7 @@
 import { defaults } from "./LayoutEditor.jsx";
-import { Fragment } from "react";
+import HourChart from "./HourChart.jsx";
+import MetricPanel from "./MetricPanel.jsx";
+import { Fragment, useState } from "react";
 import Rain from "./Rain.jsx";
 import AirQuality from "./AirQuality.jsx";
 import WeatherIcon from "./WeatherIcon.jsx";
@@ -23,18 +25,11 @@ function Hourly({ hours }) {
   const temps = hours.map(hour => hour.temperature);
   const low = Math.min(...temps);
   const high = Math.max(...temps);
-  const y = temp => high === low ? 46 : 80 - (temp - low) * 66 / (high - low);
   return (
     <>
     <div className="chart-label">Temperature {Math.round(low)}° – {Math.round(high)}° · Blue bars show rain chance</div>
     <div className="hours" role="region" aria-label="Hourly forecast" tabIndex={0}>
-      <svg className="hour-chart" viewBox="0 0 1248 100" role="img" aria-label="Hourly temperature and rain chance">
-        {hours.map((hour, i) => <rect key={hour.time} x={i * 52 + 8}
-          y={100 - (hour.rain_chance ?? 0)} width="32" height={hour.rain_chance ?? 0} rx="4" fill="#72caff" />)}
-        <polyline points={temps.map((temp, i) => [i * 52 + 24, y(temp)].join(",")).join(" ")}
-          fill="none" stroke="#ffe08b" strokeWidth="3" strokeLinejoin="round" />
-        {temps.map((temp, i) => <circle key={i} cx={i * 52 + 24} cy={y(temp)} r="4" fill="white" />)}
-      </svg>
+      <HourChart rain hours={hours} values={temps} label="Hourly temperature and rain chance" />
       {hours.map((hour, index) => (
         <div key={hour.time} className="hour">
           <time dateTime={hour.time}>{index ? clock(hour.time) : "Now"}</time>
@@ -72,6 +67,16 @@ function Daily({ days }) {
 }
 
 export default function Forecast({ visible, extras, place, weather, hourly, daily, air }) {
+  const [selected, setSelected] = useState(null);
+  const hours = Array.isArray(hourly) ? hourly.slice(-24) : null;
+  function heading(name, label = name, nextHour) {
+    return <h2><button className="metric-trigger" aria-haspopup="dialog"
+      onClick={event => setSelected({ name, nextHour, trigger: event.currentTarget })}>{label}</button></h2>;
+  }
+  function openCard(event) {
+    if (event.target.closest("button, a")) return;
+    event.target.closest(".widget")?.querySelector(".metric-trigger")?.click();
+  }
   const { feels_like, humidity, wind_speed, units } = weather;
   const imperial = units.temperature === "°F";
   const uv = daily?.uv_index;
@@ -81,47 +86,54 @@ export default function Forecast({ visible, extras, place, weather, hourly, dail
     Character: <div className="widget mascot">{extras.Character}</div>,
     "Last year": <div className="widget history-card">{extras["Last year"]}</div>,
     "Hourly": <div className="widget hourly">
-        <h2>Next 24 hours</h2>
-        {!hourly ? "Loading hours…" : hourly.error || <Hourly hours={hourly} />}
+        {heading("Hourly", "Next 24 hours")}
+        {!hourly ? "Loading hours…" : hourly.error || <Hourly hours={hours} />}
       </div>,
     "10-day": <div className="widget daily">
-        <h2>10-day forecast</h2>
+        {heading("10-day", "10-day forecast")}
         {!daily ? "Loading days…" : daily.error || <Daily days={daily.days} />}
       </div>,
-    "Feels like": <div className="widget"><h2>Feels like</h2>{Math.round(feels_like)}°</div>,
+    "Feels like": <div className="widget">{heading("Feels like")}{Math.round(feels_like)}°</div>,
     "UV index": <div className="widget">
-        <h2>UV index</h2>
+        {heading("UV index")}
         {uv == null ? "—" : <>
           {Math.round(uv)}
           <div className="uv-meter"><i style={{ left: Math.min(100, uv / 11 * 100) + "%" }} /></div>
         </>}
       </div>,
-    "Wind": <div className="widget"><h2>Wind</h2>{wind_speed} <small>{units.wind_speed}</small></div>,
-    "Humidity": <div className="widget"><h2>Humidity</h2>{humidity}%</div>,
+    "Wind": <div className="widget">{heading("Wind")}{wind_speed} <small>{units.wind_speed}</small></div>,
+    "Humidity": <div className="widget">{heading("Humidity")}{humidity}%</div>,
     "Sunrise & sunset": <div className="widget sun">
-        <h2>Sunrise &amp; sunset</h2>
+        {heading("Sunrise & sunset")}
         <div>↑ {clock(daily?.sunrise, true)}</div>
         <div>↓ {clock(daily?.sunset, true)}</div>
       </div>,
     "Visibility": <div className="widget">
-        <h2>Visibility</h2>
+        {heading("Visibility")}
         {visibility == null ? "—" : (visibility / (imperial ? 1609.344 : 1000)).toFixed(1)}
         <small> {imperial ? "mi" : "km"}</small>
       </div>,
     "Pressure": <div className="widget">
-        <h2>Pressure</h2>
+        {heading("Pressure")}
         {pressure == null ? "—" : imperial ? (pressure / 33.8639).toFixed(2) : Math.round(pressure)}
         <small> {imperial ? "inHg" : "hPa"}</small>
       </div>,
-    "Rain": <Rain place={place} />,
-    "Air quality": <AirQuality air={air} />,
-    "Pollen": <AirQuality air={air} pollenOnly />,
+    "Rain": <Rain place={place} heading={total => heading("Rain", "Rain next hour", total)} />,
+    "Air quality": <AirQuality air={air} heading={heading("Air quality", "US AQI")} />,
+    "Pollen": <AirQuality air={air} pollenOnly heading={heading("Pollen", "Pollen · grains/m³")} />,
     "What to wear": <div className="widget wear">
         <h2>What to wear</h2>
-        {whatToWear(weather, hourly?.error ? null : hourly)}
+        {whatToWear(weather, hours)}
       </div>,
   };
-  return <section className={visible.join() === defaults.slice(2).join() ? "widgets" : "widgets custom"} aria-label="Forecast and details">
+  return <>
+  <section onClick={openCard} className={visible.join() === defaults.slice(2).join() ? "widgets" : "widgets custom"} aria-label="Forecast and details">
     {visible.map(name => <Fragment key={name}>{cards[name]}</Fragment>)}
-  </section>;
+  </section>
+  {selected && <MetricPanel name={selected.name} nextHour={selected.nextHour} weather={weather} daily={daily} hourly={hourly} air={air}
+    close={() => {
+      setSelected(null);
+      requestAnimationFrame(() => selected.trigger.focus({ preventScroll: true }));
+    }} />}
+  </>;
 }
