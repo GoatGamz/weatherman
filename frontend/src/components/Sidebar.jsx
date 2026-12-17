@@ -5,8 +5,6 @@ import { formatDate } from "../utils/formatDate.js";
 import "./Sidebar.css";
 
 const upcoming = [
-  "Edit home page",
-  "Rain next hour", "Packing guide",
   "Add to calendar", "Weatherman tips", "Trip map", "Home report",
   "Themes & accessibility settings", "Help & shortcuts",
 ];
@@ -86,7 +84,7 @@ export default function Sidebar({ places, openPlace, view, navigate, unitControl
           <button className="all-trips" onClick={() => navigate("places")}>See all saved places ›</button>
           <button className="all-trips" onClick={() => navigate("compare")}>Compare places</button>
         </section>
-        <h2>Coming soon</h2>
+        <h2>Future work</h2>
         {upcoming.map(name => <button key={name} disabled>{name}</button>)}
       </div>
     </dialog>
