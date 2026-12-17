@@ -1,5 +1,6 @@
 async function request(path, params, signal) {
   const response = await fetch(`/api/${path}?${new URLSearchParams(params)}`, { signal });
+  if (response.status >= 500) throw new Error("Weather service is temporarily unavailable.");
   const data = await response.json();
   if (!response.ok) {
     throw new Error(typeof data.detail === "string" ? data.detail : "Please check your location.");
@@ -15,9 +16,9 @@ export function getCurrentWeather({ latitude, longitude }, units, signal) {
   return request("weather/current", { lat: latitude, lon: longitude, units }, signal);
 }
 
-export function errorMessage(error) {
+export function errorMessage(error, fallback = "Weather service is temporarily unavailable. Please try again.") {
   return error instanceof TypeError || error instanceof SyntaxError
-    ? "Weather service is temporarily unavailable. Please try again."
+    ? fallback
     : error.message;
 }
 

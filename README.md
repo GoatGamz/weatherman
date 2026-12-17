@@ -1,85 +1,66 @@
-# Weather App
+# Weatherman
 
-A full-stack weather app for travelers: search any place, see current weather and a 5-day forecast, and save trips (a place plus dates) with their temperatures. Built for the PM Accelerator AI Engineer Intern technical assessment, covering both Tech Assessment 1 (frontend) and Tech Assessment 2 (backend).
-
-> **Status:** project setup complete. Features are being built (see [docs/requirements.md](docs/requirements.md)).
-
-**Author:** Rohan Deshide
+Weatherman helps travelers decide what to wear today and what to pack for a trip. Rohan Deshide built it for the PM Accelerator AI Engineer Intern frontend and backend assessments.
 
 ## Features
 
-Planned, tracked in [docs/requirements.md](docs/requirements.md):
+- Search by place, postal code or coordinates, or allow browser location access.
+- See current conditions, a next-hour precipitation chart, 24 hourly readings and a 10-day outlook. Switch between °F and °C. Weatherman changes outfits and offers clothing advice.
+- Check UV, air quality, pollen where available, and past weather on the calendar. Forecast advisories use app thresholds and are not official warnings.
+- Customize Home, save and compare places, and explore places and trips on the map.
+- Create, pin, edit and delete trips of up to 30 days. Review daily conditions, check off packing items and download trip JSON or CSV. Exports use Celsius and millimeters.
 
-- [ ] Search by city, zip or postal code, GPS coordinates or landmark
-- [ ] Current weather with icons, plus "use my location"
-- [ ] 5-day forecast
-- [ ] Save, view, edit and delete trips (CRUD) with validated dates and locations
-- [ ] Export saved trips to JSON and CSV
-- [ ] Map of the location, packing hints, air quality, UV, °C/°F toggle
-- [ ] Responsive layout for desktop, tablet and phone
+Trips and saved places share the backend’s SQLite database. Home preferences and packing checks stay in the browser. A trip link needs access to the same database. Place links include coordinates, so check them before sharing.
 
-## Tech stack
+## Screenshots
 
-| Part | Technology |
-| --- | --- |
-| Frontend | React 19 + Vite (JavaScript) |
-| Backend | Python + FastAPI |
-| Database | SQLite (via SQLModel) |
-| Weather data | [Open-Meteo](https://open-meteo.com/) (free, no API key) |
-| Map | Leaflet + OpenStreetMap |
+_Placeholders for Home, the map and trip detail on desktop and phone._
 
-## Project structure
+## Run locally
 
-```
-weather-app/
-├── README.md        project overview (this file)
-├── AGENTS.md        instructions for AI coding agents (Codex)
-├── .gitignore       files Git must not track
-├── docs/            requirements, setup guide, design files
-├── frontend/        React app (Assessment 1)
-└── backend/         FastAPI app and database (Assessment 2)
-```
+Use Python 3.14 and a recent Node.js LTS release with npm. Run both terminals from the repository root. No API keys are required.
 
-## Getting started
+### Backend
 
-You need Git, Node.js (LTS) and Python 3.11 or newer. Full beginner instructions are in [docs/setup-guide.md](docs/setup-guide.md).
-
-**1. Backend** (terminal window 1)
-
-```bash
+```sh
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+python -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-The API runs at http://localhost:8000. Interactive API docs are at http://localhost:8000/docs.
+FastAPI creates `backend/weather.db` on startup. Open [interactive API docs](http://localhost:8000/docs) to try requests.
 
-**2. Frontend** (terminal window 2)
+### Frontend
 
-```bash
+```sh
 cd frontend
-npm install
-cp .env.example .env
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open [Weatherman](http://localhost:5173) or the address printed by Vite. Vite forwards `/api` requests to port 8000. Try London or `40.5,-74.4`. Internet access is needed for live data.
 
-**3. Tests**
+## Tests and production build
 
-```bash
-cd backend
-source .venv/bin/activate
-pytest
+From the repository root after setup, run
+
+```sh
+(cd backend && .venv/bin/python -m pytest)
+(cd frontend && node --test tests/*.test.js && npm run build)
 ```
+
+Backend tests use fake weather responses and temporary databases. The production frontend is written to `frontend/dist`.
+
+## Data and APIs
+
+React calls FastAPI for [Open-Meteo](https://open-meteo.com/) geocoding, forecast, historical weather and air quality data. Successful responses are cached in memory for ten minutes, or one day for archive data. Trip days beyond the forecast window use historical averages, which are estimates.
+
+The browser uses [BigDataCloud](https://www.bigdatacloud.com/) to look up a locality from rounded coordinates. Leaflet displays map tiles from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 ## About PM Accelerator
 
-Product Manager Accelerator (PM Accelerator) is a career program, founded in 2020 and based in Boston, that supports product managers at every stage of their careers, from students seeking entry-level roles to directors moving into leadership. Its services include PMA Pro (an end-to-end PM job-hunting program with mock interviews and referrals), the AI PM Bootcamp (building a real AI product with engineers, data scientists and designers), PMA Power Skills, PMA Leader and 1:1 resume reviews, plus 500+ free trainings. Learn more at https://www.pmaccelerator.io/.
+[Product Manager Accelerator](https://www.pmaccelerator.io/) supports product managers at different career stages through training, mentoring and hands-on product work. Expand **About PM Accelerator** in the app footer for more information.
 
-## Credits
-
-Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+See the [assessment status and demo guide](docs/requirements-status.md).

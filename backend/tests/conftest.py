@@ -22,7 +22,10 @@ def client(monkeypatch):
 
 
 @pytest.fixture
-def upstream():
+def upstream(monkeypatch):
+    # Each fake response should reach the service unless testing caching itself.
+    monkeypatch.setattr("app.services.open_meteo.CACHE_LIMIT", 0)
+    monkeypatch.setattr("app.services.open_meteo._cache", {})
     with patch("httpx.AsyncClient.get") as get:
         get.return_value = httpx.Response(200, request=httpx.Request("GET", "https://example.org"))
         yield get

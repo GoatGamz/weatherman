@@ -1,7 +1,7 @@
 export function weatherIcon(code, isDay) {
   if (code === 0) return isDay ? "☀️" : "🌙";
   if (code === 1) return isDay ? "🌤️" : "☁️";
-  if (code === 2) return isDay ? "⛅" : "☁️";
+  if (code === 2) return "⛅";
   if (code === 3) return "☁️";
   if ([45, 48].includes(code)) return "🌫️";
   if ([51, 53, 55, 56, 57].includes(code)) return isDay ? "🌦️" : "🌧️";

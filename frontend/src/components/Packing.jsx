@@ -27,6 +27,6 @@ export default function Packing({ trip }) {
     {packingList(trip, uv).map(item => <label key={item} className="packing-item">
       <input type="checkbox" checked={!!checked[item]} onChange={() => toggle(item)} /> {item}
     </label>)}
-    {trip.days.some(day => uv[day.date] == null) && <p>UV forecast unavailable for some dates.</p>}
+    {trip.days.some(day => uv[day.date] == null) && <small className="uv-note">UV forecasts aren’t available for every trip date.</small>}
   </section>;
 }

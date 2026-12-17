@@ -1,13 +1,13 @@
 import { weatherScene } from "../utils/weatherScene.js";
 
 const coats = {
-  sun: "#38d7cb", rain: "#ffca39", snow: "#ff7452",
+  mild: "#b5df76", cool: "#4692ec", freezing: "#817af4", warm: "#38d7cb", rain: "#ffca39", snow: "#ff7452",
   cold: "#70c7ff", hot: "#ff917b", night: "#a89bff",
 };
 
 export default function Weatherman({ weather }) {
   const { outfit } = weatherScene(weather);
-  const winter = outfit === "cold" || outfit === "snow";
+  const winter = outfit === "freezing" || outfit === "cold" || outfit === "snow";
   const sleepy = outfit === "night";
   const hot = outfit === "hot";
   const rain = outfit === "rain";
@@ -42,7 +42,7 @@ export default function Weatherman({ weather }) {
           <path d="M116 22q22 7 26 36" fill="none" strokeWidth="3" />
           <path fill="#fff" stroke="none" d="M92 53q-4-9 6-10 6-16 17-3 11-2 9 10Z" />
         </>}
-        {outfit === "sun" ? <g fill="#15345b">
+        {outfit === "warm" ? <g fill="#15345b">
           <path d="M69 88h44q0 25-23 24-17 0-21-24m58 0h44q-4 24-21 24-23 1-23-24m-14 4h14" />
           <path stroke="#99e2ff" d="M80 95h10m48 0h10" />
         </g> : sleepy || hot ? <path d="M81 98q10 10 20 0m38 0q10 10 20 0" fill="none" />
@@ -50,6 +50,11 @@ export default function Weatherman({ weather }) {
         <path stroke="#ffa998" strokeWidth="7" d="M73 111h9m76 0h9" />
         {hot || sleepy ? <ellipse cx="120" cy="118" rx="6" ry="7" fill="#653c52" />
           : <path d={winter ? "M109 119l6-4 6 4 6-4 5 4" : rain ? "M110 119q10-8 20 0" : "M108 116q12 14 24 0"} fill="none" />}
+        {outfit === "freezing" && <g fill="#ff7761">
+          <ellipse cx="60" cy="93" rx="10" ry="18" />
+          <ellipse cx="180" cy="93" rx="10" ry="18" />
+        </g>}
+        {outfit === "cool" && <path fill="#fff" d="M85 138l35 10-21 16Zm70 0-35 10 21 16Z" />}
         {hot && <path fill="#66d7ff" strokeWidth="2" d="M169 82q-15 22 0 22t0-22Z" />}
         {outfit === "snow" && <path stroke="white" d="M26 50v28M14 57l24 14M14 71l24-14" />}
         {rain && <path stroke="#ceefff" d="M36 43l-6 13m16-28-5 11m169 14-6 13" />}
