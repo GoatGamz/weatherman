@@ -144,4 +144,15 @@ small { font-size: .65em; }
   main, .about-footer { width: calc(100% - 32px); }
   .brand { font-size: 16px; }
 }
-.alert-strip { background: #b91c1c; color: white; text-align: center; font-weight: 600; padding: 8px; border-radius: 10px; }
+.alert-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffda86;
+  color: #502900;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+.alert-strip[data-severe="true"] { background: #b91c1c; color: white; }
+.alert-strip button { color: inherit; font-size: 24px; padding: 4px 10px; }

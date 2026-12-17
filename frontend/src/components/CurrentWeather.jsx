@@ -1,14 +1,18 @@
+import { useState } from "react";
 import { weatherAlerts } from "../utils/weatherAlerts.js";
 import Forecast from "./Forecast.jsx";
 import { weatherIcon } from "../utils/weatherIcons.js";
 
 export default function CurrentWeather({ place, weather, hourly, daily, air }) {
   const { temperature, condition, high, low } = weather;
+  const [dismissed, setDismissed] = useState(false);
   const alerts = weatherAlerts(daily, weather.units.temperature);
   return (
     <>
-      {alerts.length > 0 && <div className="alert-strip" role="status">
-        Today’s forecast · {alerts.join(" · ")}
+      {!dismissed && alerts.length > 0 && <div className="alert-strip" role="status"
+        data-severe={alerts.some(alert => alert.severe)}>
+        <span>Today’s forecast · {alerts.map(alert => alert.reason).join(" · ")}</span>
+        <button aria-label="Dismiss forecast alert" onClick={() => setDismissed(true)}>×</button>
       </div>}
       <section className="hero">
         <div className="place-context">
