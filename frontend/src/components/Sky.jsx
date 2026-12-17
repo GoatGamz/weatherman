@@ -32,6 +32,9 @@ function Particles({ code, count }) {
 export default function Sky({ effect, code }) {
   const count = particleCount(code);
   return <div aria-hidden="true" className={"sky " + (effect ?? "")}>
+    {effect === "night" && <svg className="crescent" viewBox="0 0 80 80">
+      <path fill="#fff7d9" d="M45 5A35 35 0 1 0 74 51A31 31 0 0 1 45 5Z" />
+    </svg>}
     {count > 0 && <Particles key={code} code={code} count={count} />}
   </div>;
 }

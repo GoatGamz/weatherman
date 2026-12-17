@@ -9,11 +9,14 @@
 }
 .sky::before, .sky::after { content: ""; position: absolute; }
 .sky.clear { background: linear-gradient(155deg, #185ca8, #3582bd 60%, #d09a73); }
-.sky.clear::before, .sky.night::before {
+.sky.clear::before, .crescent {
+  position: absolute;
   top: 90px;
   right: 5vw;
   width: 76px;
   aspect-ratio: 1;
+}
+.sky.clear::before {
   border-radius: 50%;
   background: #fff2b3;
   box-shadow: 0 0 36px 16px #ffdf8f77;
@@ -27,7 +30,7 @@
   mask-image: radial-gradient(transparent 27%, black 30%, transparent 69%);
   animation: rays 80s linear infinite;
 }
-.sky.night::before { background: #e8edff; box-shadow: inset 18px -8px #bcccee, 0 0 40px #daeaff66; }
+.crescent { filter: drop-shadow(0 0 8px #fff4c799) drop-shadow(0 0 24px #c5dcff88); }
 .sky.night::after {
   inset: 0;
   background: radial-gradient(circle, white 1px, transparent 2px) 0 0 / 137px 197px,
