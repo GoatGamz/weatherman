@@ -7,9 +7,12 @@ export default function HourChart({ values, label, hours, format = (v) => Math.r
   const min = low - pad, max = high + pad;
   const colWidth = 52;
   const step = rain ? colWidth : 20;
+  const height = rain ? 100 : 140;
+  const width = rain ? values.length * 56 - 4 : 480;
+  const left = rain ? 0 : 40;
   const x = i => i * step + step / 2;
-  const y = value => 130 - (value - min) * 110 / (max - min);
-  return <svg className={rain ? "hour-chart" : "detail-chart"} viewBox={`0 0 ${24 * step} 150`} role="img" aria-label={label}>
+  const y = value => height - 10 - (value - min) * (height - 20) / (max - min);
+  return <svg className={rain ? "hour-chart" : "detail-chart"} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio={rain ? undefined : "none"} role="img" aria-label={label}>
     {rain && values.some((_, i) => (hours[i]?.rain_chance ?? 0) > 0) && hours.map((hour, i) => <rect key={hour.time} x={i * 56 + 10}
       y={100 - (hour.rain_chance ?? 0)} width="32" height={hour.rain_chance ?? 0} rx="4" fill="#72caff" />)}
     {[0, 1, 2, 3].map(i => {
