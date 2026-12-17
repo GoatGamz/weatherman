@@ -112,7 +112,7 @@
 .rainbars { display: flex; align-items: end; gap: 4px; height: 40px; margin-bottom: 6px; }
 .rainbars i { background: #9fe3ff; border-radius: 4px; flex: 1; }
 .chart-label { font-size: 12px; margin-bottom: 6px; }
-.hour-chart { position: absolute; top: 0; left: 0; width: calc(var(--hour-count) * var(--hour-width)); height: 100px; }
+.hour-chart { position: absolute; top: 0; left: 0; width: calc(var(--hour-count) * (var(--hour-width) + 4px) - 4px); height: 100px; }
 .hour:nth-child(2) { background: #ffffff2e; border-radius: 10px; }
 
 /* Keep the standard dashboard grid, and let custom rows share leftover room. */
