@@ -158,9 +158,13 @@ export default function App() {
         </div>}
         {unitControls}
         {!awayFromHome && <button className="icon saved-places" disabled={!place || saving}
-          aria-label={saved ? "View saved places" : "Save place"} aria-pressed={Boolean(saved)}
-          title={saved ? "View saved places" : "Save place"}
-          onClick={() => saved ? navigate("places") : changePlaces("POST", place)}>📌</button>}
+          aria-label={saved ? "Unsave place" : "Save place"} aria-pressed={Boolean(saved)}
+          title={saved ? "Unsave place" : "Save place"}
+          onClick={() => changePlaces(saved ? "DELETE" : "POST", saved || place)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill={saved ? "currentColor" : "none"} aria-hidden="true">
+            <path d="M7 3h10l-1 9 3 3H5l3-3Z M12 15v7" strokeLinejoin="round" />
+          </svg>
+        </button>}
       </header>
       {menuOpen && <Sidebar places={places} openPlace={openPlace} view={page.view} navigate={navigate} unitControls={unitControls}
         onClose={() => setMenuOpen(false)} />}
