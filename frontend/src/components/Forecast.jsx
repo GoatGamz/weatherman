@@ -2,7 +2,7 @@ import { defaults } from "./LayoutEditor.jsx";
 import { Fragment } from "react";
 import Rain from "./Rain.jsx";
 import AirQuality from "./AirQuality.jsx";
-import { weatherIcon } from "../utils/weatherIcons.js";
+import WeatherIcon from "./WeatherIcon.jsx";
 import { whatToWear } from "../utils/whatToWear.js";
 import "./Forecast.css";
 
@@ -38,7 +38,7 @@ function Hourly({ hours }) {
       {hours.map((hour, index) => (
         <div key={hour.time} className="hour">
           <time dateTime={hour.time}>{index ? clock(hour.time) : "Now"}</time>
-          <span className="wx-icon">{weatherIcon(hour.weather_code, hour.is_day)}</span>
+          <span className="wx-icon"><WeatherIcon code={hour.weather_code} day={hour.is_day} /></span>
           <strong>{Math.round(hour.temperature)}°</strong>
           {chance(hour.rain_chance)}
         </div>
@@ -58,7 +58,7 @@ function Daily({ days }) {
         <div key={day.date} className="forecast-day">
           <time dateTime={day.date}>{index === 0 ? "Today" :
             new Date(day.date).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</time>
-          <span className="wx-icon">{weatherIcon(day.weather_code, true)}</span>
+          <span className="wx-icon"><WeatherIcon code={day.weather_code} day={true} /></span>
           {chance(day.rain_chance)}
           <span>{Math.round(day.low)}°</span>
           <div className="range" aria-hidden="true">

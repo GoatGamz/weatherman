@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCurrentWeather } from "../services/weatherApi.js";
-import { weatherIcon } from "../utils/weatherIcons.js";
+import WeatherIcon from "./WeatherIcon.jsx";
 import "./SavedPlaces.css";
 
 function PlaceCard({ place, units, openPlace, change, last, busy }) {
@@ -25,7 +25,7 @@ function PlaceCard({ place, units, openPlace, change, last, busy }) {
         <span><b>{place.name}</b>{[place.region, place.country].filter(Boolean).join(", ")}</span>
         {!weather ? "Loading…" : weather.error ? "Weather unavailable" : <>
           <span className="place-temp">{Math.round(weather.temperature)}{weather.units.temperature}</span>
-          <span>{weatherIcon(weather.weather_code, weather.is_day)} {weather.condition}</span>
+          <span><WeatherIcon code={weather.weather_code} day={weather.is_day} labeled /> {weather.condition}</span>
           <span>H: {Math.round(weather.high)}° · L: {Math.round(weather.low)}°</span>
         </>}
       </button>

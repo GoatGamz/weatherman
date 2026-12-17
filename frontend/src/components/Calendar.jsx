@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getHistory, errorMessage } from "../services/weatherApi.js";
-import { weatherIcon } from "../utils/weatherIcons.js";
+import WeatherIcon from "./WeatherIcon.jsx";
 import { formatDate } from "../utils/formatDate.js";
 import "./Calendar.css";
 
@@ -23,7 +23,7 @@ function useHistory(place, units, start, end) {
 }
 
 function Reading({ day, units }) {
-  return <span>{weatherIcon(day.weather_code, true)} High {day.high}{units} · Low {day.low}{units} · {day.precipitation_mm} mm precipitation</span>;
+  return <span><WeatherIcon code={day.weather_code} day={true} /> High {day.high}{units} · Low {day.low}{units} · {day.precipitation_mm} mm precipitation</span>;
 }
 
 export function LastYear({ today, place, units }) {
@@ -78,7 +78,7 @@ export default function Calendar({ place, units, today }) {
           style={i === 0 ? { gridColumnStart: first.getUTCDay() + 1 } : undefined}
           onClick={() => setSelected(key)}>
           {i + 1}
-          {day && <><span>{weatherIcon(day.weather_code, true)}</span>
+          {day && <><span><WeatherIcon code={day.weather_code} day={true} /></span>
             <strong>{Math.round(day.high)}°</strong>{" "}<span>{Math.round(day.low)}°</span></>}
         </button>;
       })}

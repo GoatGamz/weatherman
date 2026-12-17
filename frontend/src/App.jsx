@@ -1,3 +1,4 @@
+import "./sky.css";
 import { readRoute, routeFor } from "./utils/routes.js";
 import Compare from "./components/Compare.jsx";
 import LayoutEditor, { readLayout } from "./components/LayoutEditor.jsx";
@@ -169,7 +170,10 @@ export default function App() {
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (weather) content = <CurrentWeather layout={layout} units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
+  else if (weather) content = <>
+    <CurrentWeather layout={layout} units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />
+    <MapTool weather={weather} units={units} place={place} places={places} openPlace={openPlace} navigate={navigate} />
+  </>;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
   const unitControls = (
@@ -182,9 +186,11 @@ export default function App() {
     </div>
   );
 
+  const scene = weather && weatherScene(weather);
   return (
     <>
-      <header data-sky={weather ? weatherScene(weather).sky : "clear"}>
+      <div aria-hidden="true" className={"sky " + (scene?.effect ?? "")} />
+      <header data-sky={scene?.sky ?? "clear"}>
         <button className="icon" aria-label="Menu" aria-haspopup="dialog"
           aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>☰</button>
         <strong className="brand">🌦️ Weatherman</strong>

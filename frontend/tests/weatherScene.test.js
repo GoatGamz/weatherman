@@ -35,3 +35,24 @@ test("upstream failures don't expose internal details", async t => {
   t.mock.method(globalThis, "fetch", async () => Response.json({ detail: "Internal traceback" }, { status: 500 }));
   await assert.rejects(searchLocations("London"), /Weather service is temporarily unavailable/);
 });
+
+test("weather effects persist after dark", () => {
+  for (const [weather_code, effect] of [[2, "cloudy"], [48, "fog"], [51, "rain"], [65, "downpour"], [71, "snow"], [95, "storm"]]) {
+    for (const is_day of [true, false]) {
+      assert.equal(weatherScene({ weather_code, is_day, temperature: 12, units: { temperature: "°C" } }).effect, effect);
+    }
+  }
+});
+
+test("all Open-Meteo condition codes have day and night symbols", () => {
+  const codes = [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67,
+    71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99];
+  for (const code of codes) {
+    for (const day of [true, false]) {
+      const icon = weatherIcon(code, day);
+      assert.match(icon, /^\p{Extended_Pictographic}\uFE0F?$/u);
+      assert.notEqual(icon, "❓");
+      if (code === 45 || code === 48) assert.equal(icon, "🌫️");
+    }
+  }
+});

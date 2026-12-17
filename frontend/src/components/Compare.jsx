@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCurrentWeather, getDailyWeather, errorMessage } from "../services/weatherApi.js";
-import { weatherIcon } from "../utils/weatherIcons.js";
+import WeatherIcon from "./WeatherIcon.jsx";
 
 function Column({ place, units }) {
   const [data, setData] = useState(null);
@@ -16,10 +16,10 @@ function Column({ place, units }) {
   return <section>
     <b>{place.name}<br />{place.region}</b>
     {!data ? "Loading…" : data.error || <>
-      <div>Now<br />{weatherIcon(now.weather_code, now.is_day)} {Math.round(now.temperature)}{now.units.temperature}<br />{now.condition}</div>
+      <div>Now<br /><WeatherIcon code={now.weather_code} day={now.is_day} labeled /> {Math.round(now.temperature)}{now.units.temperature}<br />{now.condition}</div>
       {data.days.map(day => <div key={day.date}>
         {new Date(day.date).toLocaleDateString("en-US", { weekday: "short", day: "numeric", timeZone: "UTC" })}
-        <br />{weatherIcon(day.weather_code, true)} {day.rain_chance == null ? "—" : day.rain_chance + "%"}
+        <br /><WeatherIcon code={day.weather_code} day={true} /> {day.rain_chance == null ? "—" : day.rain_chance + "%"}
         <br /><strong>{Math.round(day.high)}°</strong> / {Math.round(day.low)}°
       </div>)}
     </>}

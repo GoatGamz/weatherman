@@ -19,3 +19,12 @@
 .place-map .leaflet-popup button { display: block; color: #164483; padding: 10px; text-align: left; }
 .place-map .leaflet-popup-content p { margin: 6px 0; }
 .place-map .leaflet-popup button { padding: 7px 12px; color: white; background: #1754b6; border-radius: 8px; }
+.home-map { margin-top: 16px; padding: 14px; border-radius: 20px; background: #123f77a8; }
+.home-map > div:first-child { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.home-map h2 { margin: 0; font-size: 1rem; }
+.home-map button { color: inherit; padding: 6px; }
+.home-map .place-map { height: 210px; min-height: 0; }
+.map-pin.current { border-radius: 18px; background: #123969; }
+.map-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.map-controls button { padding: 10px 14px; background: #133665ad; color: white; border-radius: 12px; }
+.map-controls button[aria-pressed="true"] { background: white; color: #173965; }

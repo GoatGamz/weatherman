@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { deleteTrip, getTrip, listTrips, saveTrip } from "../services/tripsApi.js";
 import { errorMessage } from "../services/weatherApi.js";
 import { formatDate } from "../utils/formatDate.js";
-import { weatherIcon } from "../utils/weatherIcons.js";
+import WeatherIcon from "./WeatherIcon.jsx";
 import { tripCsv } from "../utils/tripExport.js";
 import TripForm from "./TripForm.jsx";
 import "./Trips.css";
@@ -55,7 +55,7 @@ function TripDetail({ trip, units, temperature, back, edit }) {
         {trip.days.map(day => (
           <div key={day.date} className="trip-day">
             <strong>{formatDate(day.date)}</strong>
-            <span className="day-icon">{weatherIcon(day.weather_code, true)}</span>
+            <span className="day-icon"><WeatherIcon code={day.weather_code} day={true} /></span>
             <span>High {temperature(day.temp_max)}</span>
             <span>Low {temperature(day.temp_min)}</span>
             <span>{units === "fahrenheit" ? (day.precipitation_mm / 25.4).toFixed(2) + " in" : day.precipitation_mm + " mm"} rain</span>
