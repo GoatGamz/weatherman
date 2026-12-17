@@ -16,5 +16,12 @@ export function weatherScene({ weather_code: code, is_day, temperature, units })
   else if (snow) sky = "snow";
   else if (rain) sky = "rain";
   else if (code >= 2) sky = "cloudy";
-  return { outfit, sky };
+  let effect = sky;
+  if (code >= 95) effect = "storm";
+  else if (snow) effect = "snow";
+  else if ([55, 65, 67, 82].includes(code)) effect = "downpour";
+  else if (rain) effect = "rain";
+  else if (code === 45 || code === 48) effect = "fog";
+  else if (code >= 2) effect = "cloudy";
+  return { outfit, sky, effect };
 }

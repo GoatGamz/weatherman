@@ -1,0 +1,66 @@
+#root { isolation: isolate; }
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(#102b511a, #102b5166);
+}
+.sky::before, .sky::after { content: ""; position: absolute; }
+.sky.clear { background: linear-gradient(155deg, #185ca8, #3582bd 60%, #d09a73); }
+.sky.clear::before, .sky.night::before {
+  top: 90px;
+  right: 5vw;
+  width: 76px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff2b3;
+  box-shadow: 0 0 36px 16px #ffdf8f77;
+}
+.sky.clear::after {
+  top: 8px;
+  right: calc(5vw - 82px);
+  width: 240px;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(#ffe59c66 0deg 5deg, transparent 6deg 24deg);
+  mask-image: radial-gradient(transparent 27%, black 30%, transparent 69%);
+  animation: rays 80s linear infinite;
+}
+.sky.night::before { background: #e8edff; box-shadow: inset 18px -8px #bcccee, 0 0 40px #daeaff66; }
+.sky.night::after {
+  inset: 0;
+  background: radial-gradient(circle, white 1px, transparent 2px) 0 0 / 137px 197px,
+    radial-gradient(circle, #d3e4ff 1px, transparent 1.6px) 15px 22px / 83px 109px;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+.sky.cloudy::before, .sky.fog::before {
+  inset: 0 -400px;
+  background: radial-gradient(ellipse 130px 55px at 38% 45%, #ffffff42 38%, transparent 72%),
+    radial-gradient(ellipse 220px 50px at 47% 56%, #ffffff38 48%, transparent 75%);
+  background-size: 400px 280px;
+  animation: drift 55s linear infinite;
+}
+.sky.fog::before { filter: blur(34px); background-size: 400px 115px; background-color: #c5d6e326; }
+.sky:is(.rain,.downpour,.storm,.snow)::before {
+  inset: -180px -60px;
+  background-size: 49px 120px;
+  background-image: radial-gradient(ellipse 1px 16px, #deefffa6, transparent);
+  transform: skew(-10deg);
+  animation: falling 1s linear infinite;
+}
+.sky:is(.downpour,.storm)::before { background-size: 23px 60px; animation-duration: .52s; }
+.sky.snow::before {
+  background: radial-gradient(circle, #fffe 2px, transparent 3px) 0 0 / 67px 60px,
+    radial-gradient(circle, #fff9 1px, transparent 2px) 18px 7px / 47px 40px;
+  animation-duration: 5s;
+}
+.sky.storm::after { inset: 0; background: #e8ebff; opacity: 0; animation: lightning 12s infinite; }
+@keyframes rays { to { transform: rotate(360deg); } }
+@keyframes twinkle { from { opacity: .25; } to { opacity: .8; } }
+@keyframes drift { to { transform: translateX(400px); } }
+@keyframes falling { to { translate: 0 120px; } }
+@keyframes lightning { 0%, 79%, 83%, 100% { opacity: 0; } 80% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) {
+  .sky::before, .sky::after { animation: none !important; }
+}

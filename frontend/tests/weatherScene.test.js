@@ -35,3 +35,11 @@ test("upstream failures don't expose internal details", async t => {
   t.mock.method(globalThis, "fetch", async () => Response.json({ detail: "Internal traceback" }, { status: 500 }));
   await assert.rejects(searchLocations("London"), /Weather service is temporarily unavailable/);
 });
+
+test("weather effects persist after dark", () => {
+  for (const [weather_code, effect] of [[2, "cloudy"], [48, "fog"], [51, "rain"], [65, "downpour"], [71, "snow"], [95, "storm"]]) {
+    for (const is_day of [true, false]) {
+      assert.equal(weatherScene({ weather_code, is_day, temperature: 12, units: { temperature: "°C" } }).effect, effect);
+    }
+  }
+});
