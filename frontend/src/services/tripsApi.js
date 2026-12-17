@@ -20,8 +20,8 @@ export function listTrips(signal) {
   return request("", "GET", undefined, signal);
 }
 
-export function getTrip(id) {
-  return request(`/${id}`);
+export function getTrip(id, signal) {
+  return request(`/${id}`, "GET", undefined, signal);
 }
 
 export function saveTrip(trip) {

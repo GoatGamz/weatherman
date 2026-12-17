@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { deleteTrip, getTrip, listTrips, saveTrip } from "../services/tripsApi.js";
 import { errorMessage } from "../services/weatherApi.js";
+import { formatDate } from "../utils/formatDate.js";
 import { weatherIcon } from "../utils/weatherIcons.js";
 import { tripCsv } from "../utils/tripExport.js";
 import TripForm from "./TripForm.jsx";
@@ -12,12 +13,6 @@ const sources = {
   typical: "Typical · based on past years",
 };
 
-function formatDate(value) {
-  return new Date(value + "T00:00:00Z").toLocaleDateString("en-US", {
-    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
-  });
-}
-
 function Destination({ trip }) {
   return (
     <div>
@@ -28,12 +23,13 @@ function Destination({ trip }) {
   );
 }
 
-function TripDetail({ trip, temperature, back }) {
+function TripDetail({ trip, temperature, back, edit }) {
   return (
     <>
       <div className="trip-heading">
         <button onClick={back}>← My trips</button>
         <div className="trip-actions">
+          <button onClick={edit}>Edit</button>
           <span>Export (°C)</span>
           <a download={`trip-${trip.id}.json`}
             href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(trip, null, 2))}>JSON</a>
@@ -59,24 +55,27 @@ function TripDetail({ trip, temperature, back }) {
   );
 }
 
-export default function Trips({ units }) {
+export default function Trips({ units, page, navigate }) {
   const [trips, setTrips] = useState(null);
-  const [editing, setEditing] = useState(null);
+  const editing = page.view === "new" || page.view === "edit";
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (trips !== null) return;
+    if (editing || trips !== null) return;
     const controller = new AbortController();
-    listTrips(controller.signal).then(setTrips).catch(err => {
+    const load = page.view === "detail"
+      ? getTrip(page.trip.id, controller.signal).then(setDetail)
+      : listTrips(controller.signal).then(setTrips);
+    load.catch(err => {
       if (!controller.signal.aborted) {
         setError(errorMessage(err));
         setTrips([]);
       }
     });
     return () => controller.abort();
-  }, [trips]);
+  }, [trips, page, editing]);
 
   function temperature(celsius) {
     return units === "fahrenheit"
@@ -99,8 +98,8 @@ export default function Trips({ units }) {
   function save(trip) {
     run("Saving…", async () => {
       await saveTrip(trip);
-      setEditing(null);
-      setTrips(null);
+      if (editing) navigate("trips");
+      else setTrips(null);
     });
   }
 
@@ -112,24 +111,27 @@ export default function Trips({ units }) {
     });
   }
 
-  function edit(trip) {
-    setError("");
-    setEditing(trip);
-  }
-
   if (editing) {
     return (
       <main className="trips">
-        <TripForm trip={editing} busy={Boolean(busy)} error={error}
-          onSave={save} onCancel={() => edit(null)} />
+        <TripForm trip={page.trip ?? {}} busy={Boolean(busy)} error={error}
+          onSave={save} onCancel={() => navigate("trips")} />
       </main>
     );
+  }
+
+  if (page.view === "detail" && !detail) {
+    return <main className="trips">
+      <button onClick={() => navigate("trips")}>← My trips</button>
+      {error ? <p role="alert">{error}</p> : <p role="status">Loading trip…</p>}
+    </main>;
   }
 
   if (detail) {
     return (
       <main className="trips">
-        <TripDetail trip={detail} temperature={temperature} back={() => setDetail(null)} />
+        <TripDetail trip={detail} temperature={temperature} back={() => navigate("trips")}
+          edit={() => navigate("edit", detail)} />
       </main>
     );
   }
@@ -138,7 +140,7 @@ export default function Trips({ units }) {
     <main className="trips">
       <div className="trip-heading">
         <h1>My trips</h1>
-        <button className="primary" disabled={!!busy || !trips} onClick={() => edit({})}>＋ New trip</button>
+        <button className="primary" disabled={!!busy || !trips} onClick={() => navigate("new")}>＋ New trip</button>
       </div>
       {error && <div role="alert">{error} <button onClick={() => {
         setError("");
@@ -166,14 +168,12 @@ export default function Trips({ units }) {
             </div>
             <p>Rainy days · {trip.rainy_days} of {trip.total_days}</p>
             <div className="trip-actions">
-              <button disabled={!!busy} onClick={() => run("Loading trip…", async () => {
-                setDetail(await getTrip(trip.id));
-              })}>View trip</button>
+              <button disabled={!!busy} onClick={() => navigate("detail", trip)}>View trip</button>
               <button disabled={!!busy} aria-pressed={trip.pinned}
                 onClick={() => save({ ...trip, pinned: !trip.pinned })}>
                 {trip.pinned ? "Unpin" : "Pin"}
               </button>
-              <button disabled={!!busy} onClick={() => edit(trip)}>Edit</button>
+              <button disabled={!!busy} onClick={() => navigate("edit", trip)}>Edit</button>
               <button disabled={!!busy} onClick={() => remove(trip)}>Delete</button>
             </div>
           </article>
