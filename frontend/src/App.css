@@ -210,3 +210,4 @@ input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
   .guide .weatherman { display: block; width: 72px; flex: none; }
   .speech { font-size: .85rem; }
 }
+.uv-note { display: block; opacity: .82; margin-top: .5rem; }

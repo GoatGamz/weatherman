@@ -20,3 +20,18 @@ test("sky follows cloud cover and switches to night after dark", () => {
     assert.equal(weatherScene({ ...weather, is_day: false }).sky, "night");
   }
 });
+
+import { weatherIcon } from "../src/utils/weatherIcons.js";
+
+test("partly cloudy stays distinct from overcast at night", () => {
+  for (const day of [true, false]) {
+    assert.equal(weatherIcon(2, day), "⛅");
+    assert.equal(weatherIcon(3, day), "☁️");
+  }
+});
+
+test("upstream failures don't expose internal details", async t => {
+  const { searchLocations } = await import("../src/services/weatherApi.js");
+  t.mock.method(globalThis, "fetch", async () => Response.json({ detail: "Internal traceback" }, { status: 500 }));
+  await assert.rejects(searchLocations("London"), /Weather service is temporarily unavailable/);
+});

@@ -65,7 +65,7 @@ export default function App() {
       if (method) await placesApi(method, item);
       setPlaces(await placesApi());
     } catch (err) {
-      setPlacesError(err.message);
+      setPlacesError(errorMessage(err, "Could not update saved places. Please try again."));
       setPlaces(previous => previous ?? []);
     } finally {
       setSaving(false);

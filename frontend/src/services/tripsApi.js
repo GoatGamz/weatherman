@@ -5,13 +5,14 @@ async function request(path = "", method = "GET", body, signal) {
     body: JSON.stringify(body),
   });
   if (response.status === 204) return;
+  if (response.status >= 500) throw new Error("Could not load or save trips. Please try again.");
   const data = await response.json();
   if (!response.ok) {
     const detail = data.detail;
-    if (Array.isArray(detail)) {
+    if (Array.isArray(detail) && detail.every(issue => issue.msg?.startsWith("Value error, "))) {
       throw new Error(detail.map(issue => issue.msg.replace(/^Value error, /, "")).join(" "));
     }
-    throw new Error(detail || "Could not load trips. Please try again.");
+    throw new Error(typeof detail === "string" ? detail : "Please check the trip location and dates.");
   }
   return data;
 }
