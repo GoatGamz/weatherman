@@ -1,3 +1,4 @@
+import LayoutEditor, { readLayout } from "./components/LayoutEditor.jsx";
 import { weatherScene } from "./utils/weatherScene.js";
 import Calendar from "./components/Calendar.jsx";
 import MapTool from "./components/MapTool.jsx";
@@ -14,6 +15,12 @@ import { getAirQuality, getCurrentWeather, getDailyWeather, getHourlyWeather, er
 
 export default function App() {
   const [page, setPage] = useState({ view: "home" });
+  const [layout, setLayout] = useState(readLayout);
+  function updateLayout(next) {
+    setLayout(next);
+    try { localStorage.setItem("home-layout", JSON.stringify(next)); }
+    catch { window.alert("Layout changes will only last this session."); }
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   const awayFromHome = page.view !== "home";
 
@@ -128,7 +135,7 @@ export default function App() {
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (weather) content = <CurrentWeather units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
+  else if (weather) content = <CurrentWeather layout={layout} units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
   const unitControls = (
@@ -171,7 +178,8 @@ export default function App() {
       {menuOpen && <Sidebar places={places} openPlace={openPlace} view={page.view} navigate={navigate} unitControls={unitControls}
         onClose={() => setMenuOpen(false)} />}
       {placesError && <div role="alert">{placesError} <button onClick={() => changePlaces()}>Retry</button></div>}
-      {page.view === "calendar" ? (place ?
+      {page.view === "layout" ? <LayoutEditor layout={layout} update={updateLayout} navigate={navigate} />
+        : page.view === "calendar" ? (place ?
         <Calendar place={place} units={units} today={new Date().toLocaleDateString("en-CA", { timeZone: weather?.timezone })} /> :
         <main><h1>Calendar &amp; history</h1><button onClick={() => navigate("home")}>Choose a location on Home ›</button></main>)
         : page.view === "map" ?

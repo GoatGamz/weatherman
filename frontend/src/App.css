@@ -172,3 +172,12 @@ body:has(header[data-sky="night"]) { background: linear-gradient(#050817, #15133
 body:has(header[data-sky="snow"]) { background: linear-gradient(#465e80, #95abc4 50%, #e6ecf2); }
 body:has(header) header { background: #14294220; }
 body:has(header[data-sky="snow"]) .widget { background: #193e69b3; }
+.preferences { max-width: 620px; }
+.preferences button, .pref-row { background: #0a376fa6; padding: 10px 14px; border-radius: 12px; margin: 4px; }
+.preferences button:disabled { opacity: .4; }
+.pref-row { display: flex; align-items: center; padding-block: 2px; }
+.pref-row label { flex: 1; }
+input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+.hero:not(:has(.weatherman)) { padding-right: 0; }
+.mascot .weatherman { position: static; max-width: 100%; }
+.history-card .last-year { margin: 0; }

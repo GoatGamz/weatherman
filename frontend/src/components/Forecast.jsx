@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Rain from "./Rain.jsx";
 import AirQuality from "./AirQuality.jsx";
 import { weatherIcon } from "../utils/weatherIcons.js";
@@ -55,53 +56,57 @@ function Daily({ days }) {
   );
 }
 
-export default function Forecast({ place, weather, hourly, daily, air }) {
+export default function Forecast({ visible, extras, place, weather, hourly, daily, air }) {
   const { feels_like, humidity, wind_speed, units } = weather;
   const imperial = units.temperature === "°F";
   const uv = daily?.uv_index;
   const visibility = daily?.visibility_m;
   const pressure = daily?.pressure_hpa;
-  return (
-    <section className="widgets" aria-label="Forecast and details">
-      <div className="widget hourly">
+  const cards = {
+    Character: <div className="widget mascot">{extras.Character}</div>,
+    "Last year": <div className="widget history-card">{extras["Last year"]}</div>,
+    "Hourly": <div className="widget hourly">
         <h2>Next 24 hours</h2>
         {!hourly ? "Loading hours…" : hourly.error || <Hourly hours={hourly} />}
-      </div>
-      <div className="widget daily">
+      </div>,
+    "10-day": <div className="widget daily">
         <h2>10-day forecast</h2>
         {!daily ? "Loading days…" : daily.error || <Daily days={daily.days} />}
-      </div>
-      <div className="widget"><h2>Feels like</h2>{Math.round(feels_like)}°</div>
-      <div className="widget">
+      </div>,
+    "Feels like": <div className="widget"><h2>Feels like</h2>{Math.round(feels_like)}°</div>,
+    "UV index": <div className="widget">
         <h2>UV index</h2>
         {uv == null ? "—" : <>
           {Math.round(uv)}
           <div className="uv-meter"><i style={{ left: Math.min(100, uv / 11 * 100) + "%" }} /></div>
         </>}
-      </div>
-      <div className="widget"><h2>Wind</h2>{wind_speed} <small>{units.wind_speed}</small></div>
-      <div className="widget"><h2>Humidity</h2>{humidity}%</div>
-      <div className="widget sun">
+      </div>,
+    "Wind": <div className="widget"><h2>Wind</h2>{wind_speed} <small>{units.wind_speed}</small></div>,
+    "Humidity": <div className="widget"><h2>Humidity</h2>{humidity}%</div>,
+    "Sunrise & sunset": <div className="widget sun">
         <h2>Sunrise &amp; sunset</h2>
         <div>↑ {clock(daily?.sunrise, true)}</div>
         <div>↓ {clock(daily?.sunset, true)}</div>
-      </div>
-      <div className="widget">
+      </div>,
+    "Visibility": <div className="widget">
         <h2>Visibility</h2>
         {visibility == null ? "—" : (visibility / (imperial ? 1609.344 : 1000)).toFixed(1)}
         <small> {imperial ? "mi" : "km"}</small>
-      </div>
-      <div className="widget">
+      </div>,
+    "Pressure": <div className="widget">
         <h2>Pressure</h2>
         {pressure == null ? "—" : imperial ? (pressure / 33.8639).toFixed(2) : Math.round(pressure)}
         <small> {imperial ? "inHg" : "hPa"}</small>
-      </div>
-      <Rain place={place} />
-      <AirQuality air={air} />
-      <div className="widget wear">
+      </div>,
+    "Rain": <Rain place={place} />,
+    "Air quality": <AirQuality air={air} />,
+    "Pollen": <AirQuality air={air} pollenOnly />,
+    "What to wear": <div className="widget wear">
         <h2>What to wear</h2>
         {whatToWear(weather, hourly?.error ? null : hourly)}
-      </div>
-    </section>
-  );
+      </div>,
+  };
+  return <section className="widgets" aria-label="Forecast and details">
+    {visible.map(name => <Fragment key={name}>{cards[name]}</Fragment>)}
+  </section>;
 }

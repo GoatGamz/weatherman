@@ -5,10 +5,18 @@ import { weatherAlerts } from "../utils/weatherAlerts.js";
 import Forecast from "./Forecast.jsx";
 import { weatherIcon } from "../utils/weatherIcons.js";
 
-export default function CurrentWeather({ place, weather, hourly, daily, air, units }) {
+export default function CurrentWeather({ layout, place, weather, hourly, daily, air, units }) {
   const { temperature, condition, high, low } = weather;
   const [dismissed, setDismissed] = useState(false);
   const alerts = weatherAlerts(daily, weather.units.temperature);
+  const visible = layout.order.filter(name => !layout.hidden.includes(name));
+  const extras = {
+    Character: <Weatherman weather={weather} />,
+    "Last year": daily?.days && <LastYear place={place} units={units} today={daily.days[0].date} />,
+  };
+  const hero = [];
+  if (visible[0] === "Character") hero.push(visible.shift());
+  if (visible[0] === "Last year") hero.push(visible.shift());
   return (
     <>
       {!dismissed && alerts.length > 0 && <div className="alert-strip" role="status"
@@ -17,7 +25,7 @@ export default function CurrentWeather({ place, weather, hourly, daily, air, uni
         <button aria-label="Dismiss forecast alert" onClick={() => setDismissed(true)}>×</button>
       </div>}
       <section className="hero">
-        <Weatherman weather={weather} />
+
         <div className="place-context">
           📍 {place.country || "Current weather"}
         </div>
@@ -27,9 +35,9 @@ export default function CurrentWeather({ place, weather, hourly, daily, air, uni
           <span aria-hidden="true">{weatherIcon(weather.weather_code, weather.is_day)}</span> {condition}
         </div>
         <div>H: {Math.round(high)}° · L: {Math.round(low)}°</div>
-        {daily?.days && <LastYear place={place} units={units} today={daily.days[0].date} />}
+        {hero.map(name => <div key={name}>{extras[name]}</div>)}
       </section>
-      <Forecast place={place} air={air} weather={weather} hourly={hourly} daily={daily} />
+      <Forecast visible={visible} extras={extras} place={place} air={air} weather={weather} hourly={hourly} daily={daily} />
     </>
   );
 }
