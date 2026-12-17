@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { getLocation } from "../services/geolocation.js";
 import { listTrips } from "../services/tripsApi.js";
 import { getCurrentWeather } from "../services/weatherApi.js";
 import "./MapTool.css";
@@ -11,6 +12,25 @@ export default function MapTool({ weather, units, place, places, openPlace, navi
   const map = useRef(null);
   const [trips, setTrips] = useState([]);
   const [error, setError] = useState("");
+
+  const [showPlaces, setShowPlaces] = useState(true);
+  const [showTrips, setShowTrips] = useState(true);
+  const [location, setLocation] = useState(null);
+  const [finding, setFinding] = useState(false);
+
+  async function locate() {
+    setFinding(true);
+    setError("");
+    try {
+      const coords = await getLocation();
+      setShowPlaces(true);
+      setLocation({ ...coords, name: "My location" });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setFinding(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,24 +60,26 @@ export default function MapTool({ weather, units, place, places, openPlace, navi
       if (!groups.has(key)) groups.set(key, { point, items: [] });
       groups.get(key).items.push({ kind, label, open });
     }
-    for (const saved of places ?? []) {
+    for (const saved of showPlaces ? places ?? [] : []) {
       if (compact && map.current.distance([place.latitude, place.longitude], [saved.latitude, saved.longitude]) > 50000) continue;
       add(saved, "place", saved.name, () => openPlace(saved));
     }
-    for (const trip of trips) {
-      add(trip, "trip", trip.location_name + " · " + trip.start_date, () => navigate("detail", trip));
+    if (showPlaces && location) {
+      add(location, "place", location.name, () => openPlace(location));
     }
-    if (place && !groups.has([place.latitude, place.longitude].join(","))) {
+    if (showPlaces && place && !groups.has([place.latitude, place.longitude].join(","))) {
       add(place, "place", place.name, () => navigate("home"));
+    }
+    for (const trip of showTrips ? trips : []) {
+      add(trip, "trip", trip.location_name + " · " + trip.start_date, () => navigate("detail", trip));
     }
     const view = map.current;
     const points = Array.from(groups.values(), group => group.point);
     function fitMarkers() {
       if (!compact && points.length) view.fitBounds(points, { padding: [46, 46], maxZoom: 14, animate: false });
-      separate();
     }
     const controller = new AbortController();
-    const markers = [];
+
     for (const { point, items } of groups.values()) {
       const first = items[0];
       const title = items.map(item => item.label).join(", ");
@@ -68,7 +90,7 @@ export default function MapTool({ weather, units, place, places, openPlace, navi
       });
       const marker = L.marker(point, { icon, title }).addTo(layer);
       marker.getElement().setAttribute("aria-label", title);
-      markers.push({ marker, point });
+
       const popup = document.createElement("div");
       const temp = document.createElement("strong");
       popup.append(temp);
@@ -92,32 +114,19 @@ export default function MapTool({ weather, units, place, places, openPlace, navi
       });
     }
 
-    // Fan out nearby pins in screen pixels and restore their positions as the user zooms in.
-    function separate() {
-      const used = [];
-      for (const { marker, point } of markers) {
-        const origin = view.latLngToLayerPoint(point);
-        let pixel = origin;
-        let step = 0;
-        while (used.some(other => other.distanceTo(pixel) < 34)) {
-          step++;
-          const radius = 36 * Math.ceil(step / 6);
-          pixel = origin.add([radius * Math.cos(step * Math.PI / 3), radius * Math.sin(step * Math.PI / 3)]);
-        }
-        used.push(pixel);
-        marker.setLatLng(view.layerPointToLatLng(pixel));
-      }
-    }
+    // Keep true geographic positions even when markers overlap at world zoom.
     fitMarkers();
     view.on("resize", fitMarkers);
-    view.on("zoomend", separate);
     return () => {
       controller.abort();
       view.off("resize", fitMarkers);
-      view.off("zoomend", separate);
       layer.remove();
     };
-  }, [place, places, trips, openPlace, navigate, units, compact, weather]);
+  }, [place, places, trips, openPlace, navigate, units, compact, weather, showPlaces, showTrips, location]);
+
+  useEffect(() => {
+    if (location) map.current.setView([location.latitude, location.longitude], 13);
+  }, [location]);
 
   if (compact) return <section className="home-map">
     <div><h2>Map</h2><button onClick={() => navigate("map")}>Open map →</button></div>
@@ -126,7 +135,12 @@ export default function MapTool({ weather, units, place, places, openPlace, navi
 
   return <main>
     <h1>Map tool</h1>
-    <p>📍 Places　 🧳 Trips</p>
+    <div className="map-controls">
+      <button aria-pressed={showPlaces} onClick={() => setShowPlaces(!showPlaces)}>📍 Places</button>
+      <button aria-pressed={showTrips} onClick={() => setShowTrips(!showTrips)}>🧳 Trips</button>
+      <button disabled={finding} onClick={locate}>{finding ? "Finding you…" : "Show my location"}</button>
+    </div>
+    {!showPlaces && !showTrips && <p>Select Places or Trips to show markers.</p>}
     {error && <p role="alert">{error}</p>}
     <div className="place-map" ref={container} aria-label="Places and trips" />
   </main>;

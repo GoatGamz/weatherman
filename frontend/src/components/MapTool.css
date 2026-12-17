@@ -25,3 +25,6 @@
 .home-map button { color: inherit; padding: 6px; }
 .home-map .place-map { height: 210px; min-height: 0; }
 .map-pin.current { border-radius: 18px; background: #123969; }
+.map-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.map-controls button { padding: 10px 14px; background: #133665ad; color: white; border-radius: 12px; }
+.map-controls button[aria-pressed="true"] { background: white; color: #173965; }
