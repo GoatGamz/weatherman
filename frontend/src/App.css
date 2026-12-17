@@ -212,7 +212,7 @@ input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
 }
 .uv-note { display: block; opacity: .82; margin-top: .5rem; }
 .speech button { float: right; margin: -6px -10px 0 4px; padding: 4px 8px; font-size: 20px; color: inherit; }
-.speech[data-mode="bubble"] { background: #fff2cd; color: #743900; border-left: 5px solid #e18a08; }
+.speech[data-mode="bubble"] { background: #fff2cd; color: #743900; border: 1px solid #e18a08; }
 .speech[data-severe="true"] { background: #ffe9e7; color: #881a19; border-color: #c82828; }
 
 @media (min-width: 641px) {
