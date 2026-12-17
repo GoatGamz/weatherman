@@ -144,3 +144,4 @@ small { font-size: .65em; }
   main, .about-footer { width: calc(100% - 32px); }
   .brand { font-size: 16px; }
 }
+.alert-strip { background: #b91c1c; color: white; text-align: center; font-weight: 600; padding: 8px; border-radius: 10px; }

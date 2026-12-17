@@ -12,6 +12,7 @@ def test_forecasts(client, upstream, units):
     }
     daily = {
         "time": [f"2026-12-{day}" for day in range(16, 26)],
+        "rain_sum": [25] * 10, "snowfall_sum": [0] * 10, "wind_gusts_10m_max": [60] * 10,
         "temperature_2m_max": [12] * 10, "temperature_2m_min": [-2] * 10,
         "weather_code": [61] * 10, "precipitation_probability_max": [50] * 10,
         "sunrise": ["2026-12-16T07:15"] * 10, "sunset": ["2026-12-16T16:35"] * 10,

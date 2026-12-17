@@ -1,10 +1,15 @@
+import { weatherAlerts } from "../utils/weatherAlerts.js";
 import Forecast from "./Forecast.jsx";
 import { weatherIcon } from "../utils/weatherIcons.js";
 
 export default function CurrentWeather({ place, weather, hourly, daily, air }) {
   const { temperature, condition, high, low } = weather;
+  const alerts = weatherAlerts(daily, weather.units.temperature);
   return (
     <>
+      {alerts.length > 0 && <div className="alert-strip" role="status">
+        Today’s forecast · {alerts.join(" · ")}
+      </div>}
       <section className="hero">
         <div className="place-context">
           📍 {place.country || "Current weather"}
