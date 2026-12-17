@@ -11,3 +11,11 @@ test("weather and temperature select the character outfit", () => {
     assert.equal(scene.outfit, expected);
   }
 });
+
+test("sky follows cloud cover and switches to night after dark", () => {
+  for (const [code, sky] of [[0, "clear"], [3, "cloudy"], [95, "rain"], [85, "snow"]]) {
+    const weather = { weather_code: code, temperature: 17, units: { temperature: "°C" } };
+    assert.equal(weatherScene({ ...weather, is_day: true }).sky, sky);
+    assert.equal(weatherScene({ ...weather, is_day: false }).sky, "night");
+  }
+});

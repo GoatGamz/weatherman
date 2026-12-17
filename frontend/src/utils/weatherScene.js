@@ -8,5 +8,10 @@ export function weatherScene({ weather_code: code, is_day, temperature, units })
   else if (c <= 7) outfit = "cold";
   else if (c >= 30) outfit = "hot";
   else if (!is_day) outfit = "night";
-  return { outfit, snow, rain };
+  let sky = "clear";
+  if (!is_day) sky = "night";
+  else if (snow) sky = "snow";
+  else if (rain) sky = "rain";
+  else if (code >= 2) sky = "cloudy";
+  return { outfit, sky };
 }
