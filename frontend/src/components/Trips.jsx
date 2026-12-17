@@ -1,3 +1,4 @@
+import Packing from "./Packing.jsx";
 import { useEffect, useState } from "react";
 import { deleteTrip, getTrip, listTrips, saveTrip } from "../services/tripsApi.js";
 import { errorMessage } from "../services/weatherApi.js";
@@ -39,6 +40,7 @@ function TripDetail({ trip, temperature, back, edit }) {
       </div>
       <section className="trip-panel">
         <Destination trip={trip} />
+        <Packing trip={trip} />
         <h3>Day by day</h3>
         {trip.days.map(day => (
           <div key={day.date} className="trip-day">

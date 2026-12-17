@@ -108,3 +108,4 @@ article .trip-actions:last-child {
   .trip-dates { grid-template-columns: 1fr; gap: 0; }
   .trip-actions button { padding-inline: 8px; }
 }
+.packing-item { display: inline-block; margin: 4px 18px 10px 0; }
