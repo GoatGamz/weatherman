@@ -37,7 +37,7 @@ export default function Compare({ places, units }) {
       return <label className="packing-item" key={place.id}>
         <input type="checkbox" checked={chosen} disabled={!chosen && ids.length === 3}
           onChange={() => setIds(chosen ? ids.filter(id => id !== place.id) : [...ids, place.id])} />
-        {place.name}, {place.region || place.country}
+        {[place.name, place.region || place.country].filter(Boolean).join(", ")}
       </label>;
     })}
     {ids.length >= 2 && <div className="compare">

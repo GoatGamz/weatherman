@@ -41,7 +41,7 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
-  const [place, setPlace] = useState(initial.place);
+  const [place, setPlace] = useState(initial.place ?? history.state?.place ?? null);
   const [units, setUnits] = useState("fahrenheit");
   const [weather, setWeather] = useState(null);
   const [hourly, setHourly] = useState(null);

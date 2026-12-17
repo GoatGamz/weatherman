@@ -1,3 +1,4 @@
+import { defaults } from "./LayoutEditor.jsx";
 import { Fragment } from "react";
 import Rain from "./Rain.jsx";
 import AirQuality from "./AirQuality.jsx";
@@ -120,7 +121,7 @@ export default function Forecast({ visible, extras, place, weather, hourly, dail
         {whatToWear(weather, hourly?.error ? null : hourly)}
       </div>,
   };
-  return <section className="widgets" aria-label="Forecast and details">
+  return <section className={visible.join() === defaults.slice(2).join() ? "widgets" : "widgets custom"} aria-label="Forecast and details">
     {visible.map(name => <Fragment key={name}>{cards[name]}</Fragment>)}
   </section>;
 }
