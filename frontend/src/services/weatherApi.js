@@ -36,3 +36,7 @@ export function getAirQuality({ latitude, longitude }, units, signal) {
 export function getHistory({ latitude, longitude }, units, start, end, signal) {
   return request("weather/history", { lat: latitude, lon: longitude, units, start, end }, signal);
 }
+
+export function getRain({ latitude, longitude }, signal) {
+  return request("weather/rain", { lat: latitude, lon: longitude }, signal);
+}

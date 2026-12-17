@@ -29,7 +29,7 @@ export default function CurrentWeather({ place, weather, hourly, daily, air, uni
         <div>H: {Math.round(high)}° · L: {Math.round(low)}°</div>
         {daily?.days && <LastYear place={place} units={units} today={daily.days[0].date} />}
       </section>
-      <Forecast air={air} weather={weather} hourly={hourly} daily={daily} />
+      <Forecast place={place} air={air} weather={weather} hourly={hourly} daily={daily} />
     </>
   );
 }

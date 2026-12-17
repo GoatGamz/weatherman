@@ -113,3 +113,20 @@ async def get_air_quality(lat, lon):
             pollen[plant] = count
     aqi = data.current.get("us_aqi")
     return {"us_aqi": round(aqi) if isinstance(aqi, float) else None, "pollen": pollen}
+
+
+class QuarterHours(BaseModel):
+    precipitation: list[FiniteFloat | None]
+
+
+class RainForecast(BaseModel):
+    minutely_15: QuarterHours
+
+
+async def get_rain(lat, lon):
+    result = await fetch(URL, {
+        "latitude": lat, "longitude": lon, "minutely_15": "precipitation",
+        "forecast_minutely_15": 5, "precipitation_unit": "mm",
+    }, RainForecast)
+    # Values are sums over the preceding quarter hour. Skip the completed interval.
+    return result.minutely_15.precipitation[1:5]

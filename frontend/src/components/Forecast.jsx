@@ -1,3 +1,4 @@
+import Rain from "./Rain.jsx";
 import AirQuality from "./AirQuality.jsx";
 import { weatherIcon } from "../utils/weatherIcons.js";
 import { whatToWear } from "../utils/whatToWear.js";
@@ -54,7 +55,7 @@ function Daily({ days }) {
   );
 }
 
-export default function Forecast({ weather, hourly, daily, air }) {
+export default function Forecast({ place, weather, hourly, daily, air }) {
   const { feels_like, humidity, wind_speed, units } = weather;
   const imperial = units.temperature === "°F";
   const uv = daily?.uv_index;
@@ -95,6 +96,7 @@ export default function Forecast({ weather, hourly, daily, air }) {
         {pressure == null ? "—" : imperial ? (pressure / 33.8639).toFixed(2) : Math.round(pressure)}
         <small> {imperial ? "inHg" : "hPa"}</small>
       </div>
+      <Rain place={place} />
       <AirQuality air={air} />
       <div className="widget wear">
         <h2>What to wear</h2>
