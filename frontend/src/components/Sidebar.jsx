@@ -5,7 +5,7 @@ import { formatDate } from "../utils/formatDate.js";
 import "./Sidebar.css";
 
 const upcoming = [
-  "Edit home page", "Calendar & history",
+  "Edit home page",
   "Rain next hour", "Packing guide",
   "Add to calendar", "Weatherman tips", "Trip map", "Home report",
   "Themes & accessibility settings", "Help & shortcuts",
