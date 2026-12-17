@@ -29,4 +29,4 @@
 .place-actions { display: flex; justify-content: space-around; border-top: 1px solid #ffffff40; }
 .place-actions button { font-size: 13px; padding: 13px 4px; }
 .place-actions button:disabled { opacity: .5; cursor: default; }
-.saved-places[aria-pressed="true"] { background: white; }
+.saved-places[aria-pressed="true"] { color: #134c99; background: white; }

@@ -1,3 +1,4 @@
+import Calendar from "./components/Calendar.jsx";
 import MapTool from "./components/MapTool.jsx";
 import SavedPlaces from "./components/SavedPlaces.jsx";
 import { placesApi } from "./services/placesApi.js";
@@ -126,7 +127,7 @@ export default function App() {
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (weather) content = <CurrentWeather air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
+  else if (weather) content = <CurrentWeather units={units} air={air} place={place} weather={weather} hourly={hourly} daily={daily} />;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
   const unitControls = (
@@ -158,15 +159,22 @@ export default function App() {
         </div>}
         {unitControls}
         {!awayFromHome && <button className="icon saved-places" disabled={!place || saving}
-          aria-label={saved ? "View saved places" : "Save place"} aria-pressed={Boolean(saved)}
-          title={saved ? "View saved places" : "Save place"}
-          onClick={() => saved ? navigate("places") : changePlaces("POST", place)}>📌</button>}
+          aria-label={saved ? "Unsave place" : "Save place"} aria-pressed={Boolean(saved)}
+          title={saved ? "Unsave place" : "Save place"}
+          onClick={() => changePlaces(saved ? "DELETE" : "POST", saved || place)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill={saved ? "currentColor" : "none"} aria-hidden="true">
+            <path d="M7 3h10l-1 9 3 3H5l3-3Z M12 15v7" strokeLinejoin="round" />
+          </svg>
+        </button>}
       </header>
       {menuOpen && <Sidebar places={places} openPlace={openPlace} view={page.view} navigate={navigate} unitControls={unitControls}
         onClose={() => setMenuOpen(false)} />}
       {placesError && <div role="alert">{placesError} <button onClick={() => changePlaces()}>Retry</button></div>}
-      {page.view === "map" ?
-        <MapTool place={place} places={places} openPlace={openPlace} navigate={navigate} />
+      {page.view === "calendar" ? (place ?
+        <Calendar place={place} units={units} today={new Date().toLocaleDateString("en-CA", { timeZone: weather?.timezone })} /> :
+        <main><h1>Calendar &amp; history</h1><button onClick={() => navigate("home")}>Choose a location on Home ›</button></main>)
+        : page.view === "map" ?
+        <MapTool units={units} place={place} places={places} openPlace={openPlace} navigate={navigate} />
         : page.view === "places" ?
         <SavedPlaces places={places} units={units} openPlace={openPlace} change={changePlaces} busy={saving} />
         : awayFromHome

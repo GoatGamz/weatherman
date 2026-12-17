@@ -109,7 +109,7 @@ main, .about-footer {
 main { flex: 1; padding: 8px 0 32px; }
 .place-context { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
 
-.hero { max-width: 560px; padding-top: 8px; }
+.hero { position: relative; padding: 8px 260px 0 0; }
 h1 { margin: 0 0 4px; font-size: clamp(1.7rem, 4vw, 2.15rem); font-weight: 600; }
 main > h1 { max-width: 22ch; text-wrap: balance; }
 .temperature { font-size: clamp(4.5rem, 12vw, 6rem); font-weight: 200; line-height: 1; margin: 4px 0; }
@@ -144,4 +144,31 @@ small { font-size: .65em; }
   main, .about-footer { width: calc(100% - 32px); }
   .brand { font-size: 16px; }
 }
-.alert-strip { background: #b91c1c; color: white; text-align: center; font-weight: 600; padding: 8px; border-radius: 10px; }
+.alert-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffda86;
+  color: #502900;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+.alert-strip[data-severe="true"] { background: #b91c1c; color: white; }
+.alert-strip button { color: inherit; font-size: 24px; padding: 4px 10px; }
+.weatherman { position: absolute; right: 2%; top: 0; width: 225px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pilot { animation: hover-pilot 4s ease-in-out infinite; }
+  @keyframes hover-pilot { 50% { transform: translateY(6px); } }
+}
+@media (max-width: 640px) {
+  .hero { padding-right: 0; }
+  .weatherman { display: none; }
+}
+
+body:has(.hero[data-sky="cloudy"]) { background: linear-gradient(#455776, #788ba5 50%, #b7c2cf); }
+body:has(.hero[data-sky="rain"]) { background: linear-gradient(#26313f, #3d4a5c 50%, #5a687b); }
+body:has(.hero[data-sky="night"]) { background: linear-gradient(#050817, #15133d 55%, #2a2663); }
+body:has(.hero[data-sky="snow"]) { background: linear-gradient(#465e80, #95abc4 50%, #e6ecf2); }
+body:has(.hero) header { background: #14294220; }
+body:has(.hero[data-sky="snow"]) .widget { background: #193e69b3; }

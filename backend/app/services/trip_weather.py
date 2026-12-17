@@ -146,3 +146,17 @@ async def trip_weather(lat, lon, start, end):
         days.append(TripDay(date=day, temp_max=high, temp_min=low,
                             precipitation_mm=rain, weather_code=code, source=source))
     return days
+
+
+async def history(lat, lon, start, end, units):
+    if start.year < 1940 or end < start or (end - start).days > 30:
+        raise HTTPException(422, "Choose up to 31 days from 1940 onward.")
+    readings = await archive({
+        "latitude": lat, "longitude": lon, "timezone": "auto",
+        "temperature_unit": units, "precipitation_unit": "mm",
+        "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code",
+    }, start, end)
+    return {
+        day.isoformat(): {"high": high, "low": low, "precipitation_mm": rain, "weather_code": code}
+        for day, (high, low, rain, code) in readings.items()
+    }

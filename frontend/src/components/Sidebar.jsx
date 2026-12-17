@@ -5,7 +5,7 @@ import { formatDate } from "../utils/formatDate.js";
 import "./Sidebar.css";
 
 const upcoming = [
-  "Edit home page", "Calendar & history",
+  "Edit home page",
   "Rain next hour", "Packing guide",
   "Add to calendar", "Weatherman tips", "Trip map", "Home report",
   "Themes & accessibility settings", "Help & shortcuts",
@@ -66,6 +66,7 @@ export default function Sidebar({ places, openPlace, view, navigate, unitControl
         <button aria-current={view === "home" ? "page" : undefined}
           onClick={() => navigate("home")}>🏠 Home</button>
         <button onClick={() => navigate("new")}>＋ New trip</button>
+        <button onClick={() => navigate("calendar")}>📅 Calendar &amp; history</button>
         <button onClick={() => navigate("map")}>🗺️ Map tool</button>
       </nav>
       <div className="sidebar-body">
@@ -78,9 +79,10 @@ export default function Sidebar({ places, openPlace, view, navigate, unitControl
         <button className="all-trips" onClick={() => navigate("trips")}>My trips ›</button>
         <section>
           <h2>Saved places</h2>
+          {places?.length === 0 && <p>No saved places yet</p>}
           {places?.map(place => <button key={place.id} className="mini-trip"
-            onClick={() => openPlace(place)}>{place.name}<small>{place.region}</small></button>)}
-          <button className="all-trips" onClick={() => navigate("places")}>View saved places ›</button>
+            onClick={() => openPlace(place)}><span aria-hidden="true">📍 </span>{place.name}<small>{[place.region, place.country].filter(Boolean).join(", ")}</small></button>)}
+          <button className="all-trips" onClick={() => navigate("places")}>See all saved places ›</button>
         </section>
         <h2>Coming soon</h2>
         {upcoming.map(name => <button key={name} disabled>{name}</button>)}
