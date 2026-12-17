@@ -4,7 +4,7 @@ import { useState } from "react";
 import { whatToWear } from "../utils/whatToWear.js";
 import { weatherAlerts, alertDisplay } from "../utils/weatherAlerts.js";
 import Forecast from "./Forecast.jsx";
-import { weatherIcon } from "../utils/weatherIcons.js";
+import WeatherIcon from "./WeatherIcon.jsx";
 
 export default function CurrentWeather({ layout, place, weather, hourly, daily, air, units }) {
   const { temperature, condition, high, low } = weather;
@@ -44,7 +44,7 @@ export default function CurrentWeather({ layout, place, weather, hourly, daily, 
         <h1>{[place.name, place.region].filter(Boolean).join(", ")}</h1>
         <div className="temperature">{Math.round(temperature)}°</div>
         <div className="condition">
-          <span aria-hidden="true">{weatherIcon(weather.weather_code, weather.is_day)}</span> {condition}
+          <span aria-hidden="true"><WeatherIcon code={weather.weather_code} day={weather.is_day} labeled /></span> {condition}
         </div>
         <div>H: {Math.round(high)}° · L: {Math.round(low)}°</div>
         {hero.filter(name => name !== "Character").map(name => <div key={name}>{extras[name]}</div>)}
