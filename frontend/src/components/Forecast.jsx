@@ -25,11 +25,13 @@ function Hourly({ hours }) {
   const temps = hours.map(hour => hour.temperature);
   const low = Math.min(...temps);
   const high = Math.max(...temps);
+  const hasRain = hours.some(hour => (hour.rain_chance ?? 0) > 0);
   return (
     <>
-    <div className="chart-label">Temperature {Math.round(low)}° – {Math.round(high)}° · Blue bars show rain chance</div>
+    <div className="chart-label">Temperature {Math.round(low)}° – {Math.round(high)}°{hasRain && " · Blue bars show rain chance"}</div>
     <div className="hours" role="region" aria-label="Hourly forecast" tabIndex={0}>
-      <HourChart rain hours={hours} values={temps} label="Hourly temperature and rain chance" />
+      <div className="hour-strip" style={{ "--hour-count": hours.length, "--hour-width": "52px" }}>
+        <HourChart rain hours={hours} values={temps} label="Hourly temperature and rain chance" />
       {hours.map((hour, index) => (
         <div key={hour.time} className="hour">
           <time dateTime={hour.time}>{index ? clock(hour.time) : "Now"}</time>
@@ -38,6 +40,7 @@ function Hourly({ hours }) {
           {chance(hour.rain_chance)}
         </div>
       ))}
+      </div>
     </div>
     </>
   );
@@ -130,7 +133,7 @@ export default function Forecast({ visible, extras, place, weather, hourly, dail
   <section onClick={openCard} className={visible.join() === defaults.slice(2).join() ? "widgets" : "widgets custom"} aria-label="Forecast and details">
     {visible.map(name => <Fragment key={name}>{cards[name]}</Fragment>)}
   </section>
-  {selected && <MetricPanel name={selected.name} nextHour={selected.nextHour} weather={weather} daily={daily} hourly={hourly} air={air}
+  {selected && <MetricPanel name={selected.name} trigger={selected.trigger} nextHour={selected.nextHour} weather={weather} daily={daily} hourly={hourly} air={air}
     close={() => {
       setSelected(null);
       requestAnimationFrame(() => selected.trigger.focus({ preventScroll: true }));

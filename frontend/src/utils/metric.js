@@ -26,7 +26,11 @@ export function metric(name, weather, daily, air, hourly) {
   const today = rows.filter(row => row.time.slice(0, 10) === now.time.slice(0, 10));
   const read = row => row[key] == null ? null : Number(row[key]) / divisor;
   const values = hours.map(read);
-  const range = today.map(read).filter(Number.isFinite);
+  const rangeRows = today.map(row => ({ row, value: read(row) })).filter(item => Number.isFinite(item.value));
+  const range = rangeRows.map(item => item.value);
+  const peak = rangeRows.reduce((best, item) => !best || item.value > best.value ? item : best, null);
+  const dew = now?.dew_point_2m;
+  const category = value => value <= 50 ? "Good" : value <= 100 ? "Moderate" : value <= 150 ? "Unhealthy for sensitive groups" : value <= 200 ? "Unhealthy" : "Very unhealthy";
   function format(value) {
     if (value == null) return "—";
     if (key === "is_day") return value ? "Daylight" : "Night";
@@ -36,7 +40,22 @@ export function metric(name, weather, daily, air, hourly) {
   const direction = now?.wind_direction_10m;
   const compass = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   return {
-    hours, values, format, explanation,
+    hours, values, format, explanation: name === "UV index"
+      ? current == null ? "UV is unavailable. Check again later." : current < 3 ? "UV 0–2 is low. No protection is usually needed for short exposure." : current < 6 ? "UV 3–5 is moderate. Seek shade around midday and consider sunscreen." : current < 8 ? "UV 6–7 is high. Use sunscreen, a hat and shade." : current < 11 ? "UV 8–10 is very high. Limit midday sun and protect exposed skin." : "UV 11+ is extreme. Avoid midday sun and use full sun protection."
+      : name === "Air quality" && current != null
+        ? `AQI ${Math.round(current)} is ${category(current)}. ${current <= 50 ? "Air quality is satisfactory for most people." : "Sensitive people may want to reduce prolonged outdoor exertion."}`
+      : name === "Humidity" && dew != null
+        ? `Relative humidity describes moisture in the air. Dew point is ${Math.round(dew)}°${units.temperature}. Higher dew points feel more humid, so take breaks and drink water when active.`
+      : name === "Sunrise & sunset"
+        ? "Sunrise and sunset mark daylight. Golden hour is roughly the hour after sunrise and before sunset, when sunlight is softer."
+      : name === "Wind"
+        ? `Wind is coming from ${direction == null ? "an unknown direction" : compass[Math.round(direction / 45) % 8]}. Gusts can briefly reach ${format(now?.wind_gusts_10m)}, so secure light items outdoors.`
+      : explanation,
+    peakTime: peak ? peak.row.time.slice(11, 16) : "—",
+    current: format(current == null ? values[0] : Number(current) / divisor),
+    high: range.length ? format(Math.max(...range)) : "Unavailable",
+    low: range.length ? format(Math.min(...range)) : "Unavailable",
+    
     value: format(current == null ? values[0] : Number(current) / divisor),
     range: range.length ? format(Math.min(...range)) + " – " + format(Math.max(...range)) : "Unavailable",
     wind: direction == null ? "—" : compass[Math.round(direction / 45) % 8] + " " + Math.round(direction) + "°",
