@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { weatherAlerts } from "../src/utils/weatherAlerts.js";
+import { weatherAlerts, alertDisplay } from "../src/utils/weatherAlerts.js";
 
 const forecast = (day, extra) => weatherAlerts({ days: [day, { weather_code: 99 }], ...extra }, "°F");
 
@@ -23,4 +23,13 @@ test("distinguishes advisory and severe temperatures, snow and storms", () => {
   const severe = forecast({ high: 105, low: 0, weather_code: 99 }, { snow_cm: 20, gust_kmh: 100 });
   assert.equal(severe.length, 5);
   assert.ok(severe.every(alert => alert.severe));
+});
+
+test("alerts use one surface and dismissal hides it", () => {
+  const alerts = forecast({ high: 105 });
+  assert.equal(alertDisplay(alerts, true, false), "bubble");
+  assert.equal(alertDisplay(alerts, false, false), "banner");
+  assert.equal(alertDisplay([], true, false), "tip");
+  assert.equal(alertDisplay([], false, false), null);
+  for (const shown of [true, false]) assert.equal(alertDisplay(alerts, shown, true), null);
 });

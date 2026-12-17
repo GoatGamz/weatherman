@@ -26,3 +26,9 @@ export function weatherAlerts(daily, units) {
   if (fahrenheit(day.low) <= 20) add(`Low of ${day.low}${units}`, fahrenheit(day.low) <= 0);
   return alerts;
 }
+
+export function alertDisplay(alerts, characterVisible, dismissed) {
+  if (dismissed) return null;
+  if (!alerts.length) return characterVisible ? "tip" : null;
+  return characterVisible ? "bubble" : "banner";
+}
