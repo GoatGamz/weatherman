@@ -5,7 +5,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Query
 
-from app.services.forecast import get_air_quality, get_daily, get_hourly
+from app.services.forecast import get_air_quality, get_daily, get_hourly, get_rain
 from app.services.weather import get_current_weather
 
 router = APIRouter()
@@ -51,3 +51,8 @@ async def weather_history(
     units: Literal["fahrenheit", "celsius"] = "fahrenheit",
 ):
     return await history(lat, lon, start, end, units)
+
+
+@router.get("/api/weather/rain")
+async def rain(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180)):
+    return await get_rain(lat, lon)

@@ -53,3 +53,9 @@ def test_air_quality(client, upstream):
     assert client.get("/api/weather/air?lat=45&lon=2").json() == {
         "us_aqi": 42, "pollen": {"grass": 0, "olive": 2.5},
     }
+
+
+def test_next_hour(client, upstream):
+    data = {"minutely_15": {"precipitation": [8, 0, 1, 2, 0]}}
+    upstream.return_value = httpx.Response(200, json=data, request=upstream.return_value.request)
+    assert client.get("/api/weather/rain?lat=40&lon=-74").json() == [0, 1, 2, 0]

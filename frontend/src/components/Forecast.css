@@ -14,7 +14,6 @@
   border: 1px solid #ffffff59;
   border-radius: 18px;
   background: #11477e80;
-  backdrop-filter: blur(12px);
   font-size: clamp(21px, 2.2vw, 28px);
 }
 
@@ -103,19 +102,28 @@
 .air-credit { display: block; font-size: 11px; margin-top: 6px; color: inherit; }
 .pollen div { display: flex; justify-content: space-between; text-transform: capitalize; }
 
-/* Reserve a full final row for the last two tiles, with or without pollen. */
+.rain { font-size: 14px; }
+.rainbars { display: flex; align-items: end; gap: 4px; height: 40px; margin-bottom: 6px; }
+.rainbars i { background: #9fe3ff; border-radius: 4px; flex: 1; }
+.chart-label { font-size: 12px; margin-bottom: 6px; }
+.hours { position: relative; padding-top: 104px; }
+.hour-chart { position: absolute; top: 0; left: 0; width: 1248px; height: 100px; }
+.hour:nth-child(2) { background: #ffffff2e; border-radius: 10px; }
+
+/* Keep the standard dashboard grid, and let custom rows share leftover room. */
+.widgets.custom { display: flex; flex-wrap: wrap; }
+.custom .widget { flex: 1 0 min(145px, 100%); }
+.custom .hourly { flex-basis: min(650px, 100%); }
+.custom .daily { flex-basis: min(320px, 100%); }
 @media (min-width: 961px) {
-  .widgets:not(:has(.pollen)) .widget:nth-last-child(3) { grid-column: span 4; }
-  .widgets .widget:nth-last-child(-n+2) { grid-column: span 6; }
+  .widgets > .widget:nth-child(n+11) { grid-column: span 6; }
+  .widgets:has(.pollen) > .widget:nth-child(n+11) { grid-column: span 4; }
 }
 @media (min-width: 641px) and (max-width: 960px) {
-  .widgets:not(:has(.pollen)) .widget:nth-last-child(3),
-  .widgets .widget:nth-last-child(-n+2) { grid-column: span 2; }
+  .widgets:not(:has(.pollen)) > .widget:nth-child(n+11),
+  .widgets:has(.pollen) > .wear:last-child { grid-column: span 2; }
 }
 @media (max-width: 640px) {
-  .widgets { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .widgets .widget:not(.daily, .hourly) { grid-column: span 3; }
-  .widgets:not(:has(.pollen)) .widget:nth-child(n+7):nth-child(-n+9) {
-    grid-column: span 2; padding: 10px 6px; font-size: 15px;
-  }
+  .widgets > .mascot { display: none; }
+  .widgets > .wear:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
