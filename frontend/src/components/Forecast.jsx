@@ -11,12 +11,7 @@ import { formatDate } from "../utils/formatDate.js";
 import { CONDITIONS } from "../utils/weatherConditions.js";
 import "./Forecast.css";
 
-// Open-Meteo times are already local to the destination.
-function clock(time, minutes = false) {
-  if (!time) return "—";
-  const hour = Number(time.slice(11, 13));
-  return (hour % 12 || 12) + (minutes ? time.slice(13, 16) : "") + (hour < 12 ? " AM" : " PM");
-}
+import { clock } from "../utils/sunTimes.js";
 
 function chance(value) {
   return <span className="chance" aria-label={value == null ? "Rain chance unavailable" : `Rain chance ${value}%`}>

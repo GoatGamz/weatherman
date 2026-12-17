@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useState, useLayoutEffect, useRef } from "react";
 import { metric } from "../utils/metric.js";
+import { sunTimes } from "../utils/sunTimes.js";
 import HourChart from "./HourChart.jsx";
 import WeatherIcon from "./WeatherIcon.jsx";
 import { CONDITIONS } from "../utils/weatherConditions.js";
@@ -10,19 +11,51 @@ export default function MetricPanel({ name, nextHour, trigger, day, dayHours, lo
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
-    const rect = trigger.getBoundingClientRect();
-    const width = 340, height = Math.min(dialog.scrollHeight, innerHeight - 16), gap = 10;
-    let left = rect.right + gap, top = rect.top, origin = "left top";
-    if (left + width > innerWidth - 8) { left = rect.left - width - gap; origin = "right top"; }
-    if (left < 8) { left = Math.min(Math.max(8, rect.left), innerWidth - width - 8); top = rect.bottom + gap; origin = "center top"; }
-    top = Math.min(Math.max(8, top), innerHeight - height - 8);
-    dialog.style.left = left + "px";
-    dialog.style.top = top + "px";
-    dialog.style.setProperty("--pop-origin", origin);
-    return () => dialog.close();
+    const tile = trigger.closest(".forecast-day, .widget") ?? trigger;
+    const padding = document.body.style.paddingBottom;
+    function position() {
+      if (innerWidth < 640) return;
+      const rect = tile.getBoundingClientRect();
+      const width = dialog.offsetWidth;
+      const gap = 10;
+      const lastLeft = innerWidth - width - 16;
+      const lastTop = innerHeight - dialog.offsetHeight - 16;
+      let left = rect.right + gap;
+      let top = Math.max(16, Math.min(rect.top, lastTop));
+      let origin = "left top";
+      if (left > lastLeft) {
+        left = rect.left - width - gap;
+        origin = "right top";
+      }
+      if (left < 16) {
+        left = Math.max(16, Math.min(rect.left, lastLeft));
+        origin = "center top";
+        // Make room below even the last tile, without sliding over it.
+        const shift = rect.bottom + gap - lastTop;
+        if (shift > 0) {
+          document.body.style.paddingBottom = innerHeight + "px";
+          window.scrollBy(0, Math.ceil(shift));
+        }
+        top = Math.max(16, tile.getBoundingClientRect().bottom + gap);
+      }
+      dialog.style.setProperty("--pop-left", left + "px");
+      dialog.style.setProperty("--pop-top", top + "px");
+      dialog.style.setProperty("--pop-origin", origin);
+    }
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(dialog);
+    observer.observe(tile);
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position);
+      document.body.style.paddingBottom = padding;
+      dialog.close();
+    };
   }, [trigger]);
-  const { hours, values, format, value, current, high, low, peakTime, explanation, wind, gusts } = metric(name, weather, daily, air, hourly);
-  const available = values.filter(Number.isFinite);
   const dailyUnits = weather.units.temperature;
   if (day) {
     const detailHours = Array.isArray(dayHours) ? dayHours : [];
@@ -58,24 +91,53 @@ export default function MetricPanel({ name, nextHour, trigger, day, dayHours, lo
     <div>
       <button aria-label="Close details" onClick={close}>×</button>
       <h2 id="metric-name">{name === "Air quality" ? "US AQI" : name}</h2>
-      <strong>{value}</strong>
-      {nextHour != null && <p>Next hour · {nextHour.toFixed(2)} mm</p>}
-
-      <h3>Next 24 hours</h3>
-
-      <HourChart values={values} hours={hours} label={name + " over 24 hours"} format={format} />
-      <div className="axis-labels"><span>{available.length ? format(Math.min(...available)) : "—"}</span>
-        <span>{available.length ? format(Math.max(...available)) : "—"}</span></div>
-      <div className="axis">{hours.map((hour, i) => i % 6 === 0 || i === 23 ?
-        <time key={i}>{hour.time.slice(11, 16)}</time> : null)}</div>
-      <div className="metric-stats">
-        <div><small>Now</small><strong>{current}</strong></div>
-        <div><small>Next 24h high</small><strong>{high}</strong></div>
-        <div><small>Next 24h low</small><strong>{low}</strong></div>
-        <div><small>Peak at</small><strong>{peakTime}</strong></div>
-        {name === "Wind" && <div><small>Direction · gusts</small><strong>{wind} · {gusts}</strong></div>}
-      </div>
-      <p>{explanation}</p>
+      {name === "Sunrise & sunset"
+        ? <SunDetails daily={daily} timeZone={weather.timezone} />
+        : <MetricDetails {...{ name, weather, daily, air, hourly, nextHour }} />}
     </div>
   </dialog>;
+}
+
+function MetricDetails({ name, weather, daily, air, hourly, nextHour }) {
+  const { hours, values, format, value, current, high, low, peakTime, explanation, wind, gusts } = metric(name, weather, daily, air, hourly);
+  const available = values.filter(Number.isFinite);
+  return <>
+    <strong>{value}</strong>
+    {nextHour != null && <p>Next hour · {nextHour.toFixed(2)} mm</p>}
+
+    <h3>Next 24 hours</h3>
+
+    <HourChart values={values} hours={hours} label={name + " over 24 hours"} format={format} />
+    <div className="axis-labels"><span>{available.length ? format(Math.min(...available)) : "—"}</span>
+      <span>{available.length ? format(Math.max(...available)) : "—"}</span></div>
+    <div className="axis">{hours.map((hour, i) => i % 6 === 0 || i === 23 ?
+      <time key={i}>{hour.time.slice(11, 16)}</time> : null)}</div>
+    <div className="metric-stats">
+      <div><small>Now</small><strong>{current}</strong></div>
+      <div><small>Next 24h high</small><strong>{high}</strong></div>
+      <div><small>Next 24h low</small><strong>{low}</strong></div>
+      <div><small>Peak at</small><strong>{peakTime}</strong></div>
+      {name === "Wind" && <div><small>Direction · gusts</small><strong>{wind} · {gusts}</strong></div>}
+    </div>
+    <p>{explanation}</p>
+  </>;
+}
+
+function SunDetails({ daily, timeZone }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const sun = sunTimes(daily?.days, timeZone, now);
+  if (!sun) return <p>{daily ? "Sun times unavailable." : "Loading sun times…"}</p>;
+  return <>
+    <p>Sunrise · {sun.rise}</p>
+    <p>Sunset · {sun.set}</p>
+    <p>Day length · {sun.length}</p>
+    <h3>Golden hours</h3>
+    <p>Morning · {sun.morning}</p>
+    <p>Evening · {sun.evening}</p>
+    <p>{sun.next}</p>
+  </>;
 }
