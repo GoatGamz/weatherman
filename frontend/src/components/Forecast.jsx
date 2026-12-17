@@ -19,8 +19,21 @@ function chance(value) {
 }
 
 function Hourly({ hours }) {
+  const temps = hours.map(hour => hour.temperature);
+  const low = Math.min(...temps);
+  const high = Math.max(...temps);
+  const y = temp => high === low ? 46 : 80 - (temp - low) * 66 / (high - low);
   return (
+    <>
+    <div className="chart-label">Temperature {Math.round(low)}° – {Math.round(high)}° · Blue bars show rain chance</div>
     <div className="hours" role="region" aria-label="Hourly forecast" tabIndex={0}>
+      <svg className="hour-chart" viewBox="0 0 1248 100" role="img" aria-label="Hourly temperature and rain chance">
+        {hours.map((hour, i) => <rect key={hour.time} x={i * 52 + 8}
+          y={100 - (hour.rain_chance ?? 0)} width="32" height={hour.rain_chance ?? 0} rx="4" fill="#72caff" />)}
+        <polyline points={temps.map((temp, i) => [i * 52 + 24, y(temp)].join(",")).join(" ")}
+          fill="none" stroke="#ffe08b" strokeWidth="3" strokeLinejoin="round" />
+        {temps.map((temp, i) => <circle key={i} cx={i * 52 + 24} cy={y(temp)} r="4" fill="white" />)}
+      </svg>
       {hours.map((hour, index) => (
         <div key={hour.time} className="hour">
           <time dateTime={hour.time}>{index ? clock(hour.time) : "Now"}</time>
@@ -30,6 +43,7 @@ function Hourly({ hours }) {
         </div>
       ))}
     </div>
+    </>
   );
 }
 

@@ -114,3 +114,7 @@
   .widgets > .mascot { display: none; }
   .widgets > .wear:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+.chart-label { font-size: 12px; margin-bottom: 6px; }
+.hours { position: relative; padding-top: 104px; }
+.hour-chart { position: absolute; top: 0; left: 0; width: 1248px; height: 100px; }
+.hour:nth-child(2) { background: #ffffff2e; border-radius: 10px; }
