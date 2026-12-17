@@ -35,3 +35,13 @@ class TripDay(SQLModel, table=True):
     precipitation_mm: float
     weather_code: int
     source: str
+
+
+class SavedPlace(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+    region: str | None = None
+    country: str | None = None
+    latitude: float
+    longitude: float
+    position: int

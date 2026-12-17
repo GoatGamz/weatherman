@@ -52,7 +52,7 @@ button {
   background: #ffffff24;
   border: 1px solid #ffffff40;
 }
-.saved-places { cursor: default; opacity: .7; }
+.saved-places:disabled { cursor: default; opacity: .7; }
 .icon:enabled:hover, .locate:hover { background: #ffffff38; }
 .locate[aria-pressed="true"] { background: #2563eb; }
 :focus-visible { outline: 3px solid #ffdf80; outline-offset: 3px; }
@@ -138,7 +138,7 @@ small { font-size: .65em; }
 
 @media (max-width: 760px) {
   header { flex-wrap: wrap; padding: 12px 14px; }
-  .saved-places { display: none; }
+  header .brand { font-size: 15px; }
   .location-search { order: 1; width: 100%; }
   .location-search input { font-size: 16px; }
   main, .about-footer { width: calc(100% - 32px); }

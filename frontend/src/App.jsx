@@ -1,3 +1,5 @@
+import SavedPlaces from "./components/SavedPlaces.jsx";
+import { placesApi } from "./services/placesApi.js";
 import Sidebar from "./components/Sidebar.jsx";
 import { useEffect, useRef, useState } from "react";
 import { getLocation, hasLocationPermission, locationName } from "./services/geolocation.js";
@@ -10,7 +12,7 @@ import { getCurrentWeather, getDailyWeather, getHourlyWeather, errorMessage } fr
 export default function App() {
   const [page, setPage] = useState({ view: "home" });
   const [menuOpen, setMenuOpen] = useState(false);
-  const showTrips = page.view !== "home";
+  const awayFromHome = page.view !== "home";
 
   function navigate(view, trip) {
     setPage({ view, trip });
@@ -28,6 +30,33 @@ export default function App() {
   const [searchKey, setSearchKey] = useState(0);
   const request = useRef(0);
   const isCurrent = Boolean(place?.isCurrentLocation && weather);
+
+  const [places, setPlaces] = useState(null);
+  const [placesError, setPlacesError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const saved = places?.find(p => p.latitude === place?.latitude && p.longitude === place?.longitude);
+
+  async function changePlaces(method, item) {
+    setSaving(true);
+    setPlacesError("");
+    try {
+      if (method) await placesApi(method, item);
+      setPlaces(await placesApi());
+    } catch (err) {
+      setPlacesError(err.message);
+      setPlaces(previous => previous ?? []);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  useEffect(() => { changePlaces(); }, []);
+
+  function openPlace(item) {
+    selectPlace(item);
+    setSearchKey(request.current);
+    navigate("home");
+  }
 
   function selectPlace(selected) {
     // Geolocation can't be cancelled, so ignore any older result.
@@ -64,7 +93,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!place || showTrips) return;
+    if (!place || awayFromHome) return;
     const controller = new AbortController();
     const { signal } = controller;
     setWeather(null);
@@ -89,7 +118,7 @@ export default function App() {
         if (!signal.aborted) setError(errorMessage(err));
       });
     return () => controller.abort();
-  }, [place, units, showTrips]);
+  }, [place, units, awayFromHome]);
 
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
@@ -113,7 +142,7 @@ export default function App() {
         <button className="icon" aria-label="Menu" aria-haspopup="dialog"
           aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>☰</button>
         <strong className="brand">🌦️ Weatherman</strong>
-        {!showTrips && <div className="location-search">
+        {!awayFromHome && <div className="location-search">
           <button className="locate" aria-label="Use my location" aria-pressed={isCurrent}
             disabled={findingLocation} onClick={findLocation}>
             <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24"
@@ -125,12 +154,17 @@ export default function App() {
           <SearchBar key={searchKey} onSelect={selectPlace} />
         </div>}
         {unitControls}
-        {!showTrips && <button className="icon saved-places" disabled
-          aria-label="Saved places (coming soon)" title="Saved places · Coming soon">📌</button>}
+        {!awayFromHome && <button className="icon saved-places" disabled={!place || saving}
+          aria-label={saved ? "View saved places" : "Save place"} aria-pressed={Boolean(saved)}
+          title={saved ? "View saved places" : "Save place"}
+          onClick={() => saved ? navigate("places") : changePlaces("POST", place)}>📌</button>}
       </header>
-      {menuOpen && <Sidebar view={page.view} navigate={navigate} unitControls={unitControls}
+      {menuOpen && <Sidebar places={places} openPlace={openPlace} view={page.view} navigate={navigate} unitControls={unitControls}
         onClose={() => setMenuOpen(false)} />}
-      {showTrips
+      {placesError && <div role="alert">{placesError} <button onClick={() => changePlaces()}>Retry</button></div>}
+      {page.view === "places" ?
+        <SavedPlaces places={places} units={units} openPlace={openPlace} change={changePlaces} busy={saving} />
+        : awayFromHome
         ? <Trips key={page.view + (page.trip?.id ?? "")} units={units} page={page} navigate={navigate} />
         : <main aria-live="polite">{content}</main>}
       <AboutFooter />

@@ -26,7 +26,7 @@ function TripGroup({ title, trips, navigate }) {
   );
 }
 
-export default function Sidebar({ view, navigate, unitControls, onClose }) {
+export default function Sidebar({ places, openPlace, view, navigate, unitControls, onClose }) {
   const dialog = useRef(null);
   const [trips, setTrips] = useState(null);
   const [error, setError] = useState("");
@@ -75,6 +75,12 @@ export default function Sidebar({ view, navigate, unitControls, onClose }) {
           <TripGroup title="Recent" trips={recent} navigate={navigate} />
         </>}
         <button className="all-trips" onClick={() => navigate("trips")}>My trips ›</button>
+        <section>
+          <h2>Saved places</h2>
+          {places?.map(place => <button key={place.id} className="mini-trip"
+            onClick={() => openPlace(place)}>{place.name}<small>{place.region}</small></button>)}
+          <button className="all-trips" onClick={() => navigate("places")}>View saved places ›</button>
+        </section>
         <h2>Coming soon</h2>
         {upcoming.map(name => <button key={name} disabled>{name}</button>)}
       </div>
