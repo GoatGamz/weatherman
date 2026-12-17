@@ -11,7 +11,6 @@ export function metric(name, weather, daily, air, hourly) {
     "UV index": ["uv_index", uv, "", uv != null && uv < 3 ? "Low UV exposure right now." : "Higher numbers mean stronger ultraviolet radiation."],
     Wind: ["wind_speed_10m", wind_speed, " " + units.wind_speed, "Direction shows where the wind comes from."],
     Humidity: ["relative_humidity_2m", humidity, "%", "Relative humidity compares moisture in the air with how much it can hold."],
-    "Sunrise & sunset": ["is_day", weather.is_day, "", "The raised part of the chart marks daylight hours."],
     Visibility: ["visibility", daily?.visibility_m, imperial ? " mi" : " km", "How far you can see through the air.", imperial ? 1609.344 : 1000],
     Pressure: ["pressure_msl", daily?.pressure_hpa, imperial ? " inHg" : " hPa", "Atmospheric pressure adjusted to sea level.", imperial ? 33.8639 : 1],
     Rain: ["precipitation", undefined, " mm", "Hourly totals include rain, snow and other precipitation."],
@@ -34,7 +33,6 @@ export function metric(name, weather, daily, air, hourly) {
   const category = value => value <= 50 ? "Good" : value <= 100 ? "Moderate" : value <= 150 ? "Unhealthy for sensitive groups" : value <= 200 ? "Unhealthy" : "Very unhealthy";
   function format(value) {
     if (value == null) return "—";
-    if (key === "is_day") return value ? "Daylight" : "Night";
     const decimals = unit === " inHg" || key === "precipitation" ? 2 : divisor !== 1 || key === "pollen" ? 1 : 0;
     return value.toFixed(decimals) + unit;
   }
@@ -47,8 +45,6 @@ export function metric(name, weather, daily, air, hourly) {
         ? `AQI ${Math.round(current)} is ${category(current)}. ${current <= 50 ? "Air quality is satisfactory for most people." : "Sensitive people may want to reduce prolonged outdoor exertion."}`
       : name === "Humidity" && dew != null
         ? `Relative humidity describes moisture in the air. Dew point is ${Math.round(dew)}°${units.temperature}. Higher dew points feel more humid, so take breaks and drink water when active.`
-      : name === "Sunrise & sunset"
-        ? "Sunrise and sunset mark daylight. Golden hour is roughly the hour after sunrise and before sunset, when sunlight is softer."
       : name === "Wind"
         ? `Wind is coming from ${direction == null ? "an unknown direction" : compass[Math.round(direction / 45) % 8]}. Gusts can briefly reach ${format(now?.wind_gusts_10m)}, so secure light items outdoors.`
       : explanation,
