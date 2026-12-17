@@ -1,3 +1,4 @@
+import Compare from "./components/Compare.jsx";
 import LayoutEditor, { readLayout } from "./components/LayoutEditor.jsx";
 import { weatherScene } from "./utils/weatherScene.js";
 import Calendar from "./components/Calendar.jsx";
@@ -178,7 +179,8 @@ export default function App() {
       {menuOpen && <Sidebar places={places} openPlace={openPlace} view={page.view} navigate={navigate} unitControls={unitControls}
         onClose={() => setMenuOpen(false)} />}
       {placesError && <div role="alert">{placesError} <button onClick={() => changePlaces()}>Retry</button></div>}
-      {page.view === "layout" ? <LayoutEditor layout={layout} update={updateLayout} navigate={navigate} />
+      {page.view === "compare" ? <Compare places={places} units={units} />
+        : page.view === "layout" ? <LayoutEditor layout={layout} update={updateLayout} navigate={navigate} />
         : page.view === "calendar" ? (place ?
         <Calendar place={place} units={units} today={new Date().toLocaleDateString("en-CA", { timeZone: weather?.timezone })} /> :
         <main><h1>Calendar &amp; history</h1><button onClick={() => navigate("home")}>Choose a location on Home ›</button></main>)

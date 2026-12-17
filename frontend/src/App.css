@@ -181,3 +181,7 @@ input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
 .hero:not(:has(.weatherman)) { padding-right: 0; }
 .mascot .weatherman { position: static; max-width: 100%; }
 .history-card .last-year { margin: 0; }
+.compare { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; text-align: center; }
+.compare section { display: grid; grid-row: span 9; grid-template-rows: subgrid; background: #0a376fa8; padding: 10px 4px; border-radius: 14px; }
+.compare section div { border-top: 1px solid #ffffff45; padding: 8px 0; line-height: 1.5; }
+@media (max-width: 560px) { .compare { font-size: 13px; } }

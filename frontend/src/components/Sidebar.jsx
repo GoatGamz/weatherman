@@ -84,6 +84,7 @@ export default function Sidebar({ places, openPlace, view, navigate, unitControl
           {places?.map(place => <button key={place.id} className="mini-trip"
             onClick={() => openPlace(place)}><span aria-hidden="true">📍 </span>{place.name}<small>{[place.region, place.country].filter(Boolean).join(", ")}</small></button>)}
           <button className="all-trips" onClick={() => navigate("places")}>See all saved places ›</button>
+          <button className="all-trips" onClick={() => navigate("compare")}>Compare places</button>
         </section>
         <h2>Coming soon</h2>
         {upcoming.map(name => <button key={name} disabled>{name}</button>)}
