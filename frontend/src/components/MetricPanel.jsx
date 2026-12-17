@@ -18,7 +18,7 @@ export default function MetricPanel({ name, nextHour, trigger, weather, daily, a
     dialog.style.setProperty("--pop-origin", origin);
     return () => dialog.close();
   }, [trigger]);
-  const { hours, values, format, value, range, explanation, wind, gusts } = metric(name, weather, daily, air, hourly);
+  const { hours, values, format, value, current, high, low, peakTime, explanation, wind, gusts } = metric(name, weather, daily, air, hourly);
   const available = values.filter(Number.isFinite);
   return <dialog ref={ref} role="dialog" aria-labelledby="metric-name" className="metric-panel"
     onKeyDown={event => {
@@ -31,15 +31,21 @@ export default function MetricPanel({ name, nextHour, trigger, weather, daily, a
       <h2 id="metric-name">{name === "Air quality" ? "US AQI" : name}</h2>
       <strong>{value}</strong>
       {nextHour != null && <p>Next hour · {nextHour.toFixed(2)} mm</p>}
-      {name === "Wind" && <p>From {wind} · Gusts {gusts}</p>}
-      <p>{name === "Sunrise & sunset"
-        ? "Sunrise " + (daily?.sunrise?.slice(11, 16) ?? "—") + " · Sunset " + (daily?.sunset?.slice(11, 16) ?? "—")
-        : "Today · " + range}</p>
+
       <h3>Next 24 hours</h3>
-      {available.length > 0 && <small>{format(Math.min(...available))} – {format(Math.max(...available))}</small>}
+
       <HourChart values={values} hours={hours} label={name + " over 24 hours"} format={format} />
+      <div className="axis-labels"><span>{available.length ? format(Math.min(...available)) : "—"}</span>
+        <span>{available.length ? format(Math.max(...available)) : "—"}</span></div>
       <div className="axis">{hours.map((hour, i) => i % 6 === 0 || i === 23 ?
         <time key={i}>{hour.time.slice(11, 16)}</time> : null)}</div>
+      <div className="metric-stats">
+        <div><small>Now</small><strong>{current}</strong></div>
+        <div><small>Today’s high</small><strong>{high}</strong></div>
+        <div><small>Today’s low</small><strong>{low}</strong></div>
+        <div><small>Peak at</small><strong>{peakTime}</strong></div>
+        {name === "Wind" && <div><small>Direction · gusts</small><strong>{wind} · {gusts}</strong></div>}
+      </div>
       <p>{explanation}</p>
     </div>
   </dialog>;
