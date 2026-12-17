@@ -16,8 +16,8 @@ export default function MetricPanel({ name, nextHour, trigger, day, dayHours, lo
     if (left + width > innerWidth - 8) { left = rect.left - width - gap; origin = "right top"; }
     if (left < 8) { left = Math.min(Math.max(8, rect.left), innerWidth - width - 8); top = rect.bottom + gap; origin = "center top"; }
     top = Math.min(Math.max(8, top), innerHeight - height - 8);
-    dialog.style.left = left + "px";
-    dialog.style.top = top + "px";
+    dialog.style.setProperty("--pop-left", left + "px");
+    dialog.style.setProperty("--pop-top", top + "px");
     dialog.style.setProperty("--pop-origin", origin);
     return () => dialog.close();
   }, [trigger]);

@@ -145,6 +145,7 @@
 .metric-trigger { color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 0; }
 .widget:has(.metric-trigger:focus-visible) { outline: 3px solid white; }
 .metric-panel {
+  inset: var(--pop-top) auto auto var(--pop-left);
   margin: 0;
   width: 340px;
   max-width: 100%;
@@ -174,7 +175,8 @@
 .metric-stats small { display: block; font-size: .68rem; opacity: .76; }
 .metric-stats strong { font-size: 1rem; }
 .axis { display: flex; justify-content: space-between; margin: 8px 0 24px; font-size: .8rem; }
-@media (max-width: 640px) {
-  .metric-panel { width: 100%; height: auto; max-height: 90dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+@media (width < 640px) {
+  .metric-panel button { position: sticky; top: 8px; z-index: 1; background: #194e81; }
+  .metric-panel { inset: auto 0 0; width: 100%; max-height: 85vh; transform-origin: bottom; border-radius: 22px 22px 0 0; }
   .metric-panel > div { padding: 20px; min-height: 0; }
 }
