@@ -1,6 +1,7 @@
 import Weatherman from "./Weatherman.jsx";
 import { LastYear } from "./Calendar.jsx";
 import { useState } from "react";
+import { whatToWear } from "../utils/whatToWear.js";
 import { weatherAlerts } from "../utils/weatherAlerts.js";
 import Forecast from "./Forecast.jsx";
 import { weatherIcon } from "../utils/weatherIcons.js";
@@ -11,7 +12,13 @@ export default function CurrentWeather({ layout, place, weather, hourly, daily, 
   const alerts = weatherAlerts(daily, weather.units.temperature);
   const visible = layout.order.filter(name => !layout.hidden.includes(name));
   const extras = {
-    Character: <Weatherman weather={weather} />,
+    Character: <div className="guide">
+      <div className="speech">
+        {alerts[0] && <strong>{alerts[0].reason}. </strong>}
+        {whatToWear(weather, hourly?.error ? null : hourly)}
+      </div>
+      <Weatherman weather={weather} />
+    </div>,
     "Last year": daily?.days && <LastYear place={place} units={units} today={daily.days[0].date} />,
   };
   const hero = [];

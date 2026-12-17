@@ -1,3 +1,4 @@
+import Weatherman from "./Weatherman.jsx";
 import Packing from "./Packing.jsx";
 import { useEffect, useState } from "react";
 import { deleteTrip, getTrip, listTrips, saveTrip } from "../services/tripsApi.js";
@@ -25,6 +26,12 @@ function Destination({ trip }) {
 }
 
 function TripDetail({ trip, temperature, back, edit }) {
+  const average = trip.days.reduce((sum, day) => sum + (day.temp_max + day.temp_min) / 2, 0) / trip.days.length;
+  const wet = trip.days.filter(day => day.precipitation_mm >= 1);
+  const weather = {
+    temperature: average, units: { temperature: "°C" }, is_day: true,
+    weather_code: wet.length >= trip.days.length / 2 ? (average <= 0 ? 71 : 61) : 0,
+  };
   return (
     <>
       <div className="trip-heading">
@@ -39,7 +46,10 @@ function TripDetail({ trip, temperature, back, edit }) {
         </div>
       </div>
       <section className="trip-panel">
-        <Destination trip={trip} />
+        <div className="trip-guide">
+          <Destination trip={trip} />
+          <Weatherman weather={weather} />
+        </div>
         <Packing trip={trip} />
         <h3>Day by day</h3>
         {trip.days.map(day => (
