@@ -25,3 +25,22 @@ export async function getLocation() {
     throw new Error("Couldn't find your location. Try again or search for a place.");
   }
 }
+
+// BigDataCloud's keyless endpoint is for browser geolocation only.
+export async function locationName({ latitude, longitude }) {
+  const params = new URLSearchParams({
+    latitude: latitude.toFixed(3), longitude: longitude.toFixed(3), localityLanguage: "en",
+  });
+  try {
+    const response = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?" + params,
+      { signal: AbortSignal.timeout(4000) });
+    if (response.ok) {
+      const data = await response.json();
+      const name = data.city || data.locality;
+      if (name) return { name, region: data.principalSubdivision, country: data.countryName };
+    }
+  } catch {
+    // Weather still works when the name lookup is unavailable.
+  }
+  return { name: "My location" };
+}

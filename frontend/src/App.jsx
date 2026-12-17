@@ -1,6 +1,6 @@
 import Sidebar from "./components/Sidebar.jsx";
 import { useEffect, useRef, useState } from "react";
-import { getLocation, hasLocationPermission } from "./services/geolocation.js";
+import { getLocation, hasLocationPermission, locationName } from "./services/geolocation.js";
 import Trips from "./components/Trips.jsx";
 import AboutFooter from "./components/AboutFooter.jsx";
 import SearchBar from "./components/SearchBar.jsx";
@@ -44,9 +44,10 @@ export default function App() {
     setError("");
     try {
       const coords = await getLocation();
+      const label = await locationName(coords);
       if (id !== request.current) return;
       setSearchKey(id);
-      setPlace({ ...coords, name: "My location", isCurrentLocation: true });
+      setPlace({ ...coords, ...label, isCurrentLocation: true });
     } catch (err) {
       if (id === request.current) setError(err.message);
     } finally {
