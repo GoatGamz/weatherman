@@ -1,0 +1,184 @@
+import { useEffect, useState } from "react";
+import { deleteTrip, getTrip, listTrips, saveTrip } from "../services/tripsApi.js";
+import { errorMessage } from "../services/weatherApi.js";
+import { weatherIcon } from "../utils/weatherIcons.js";
+import { tripCsv } from "../utils/tripExport.js";
+import TripForm from "./TripForm.jsx";
+import "./Trips.css";
+
+const sources = {
+  recorded: "Recorded",
+  forecast: "Forecast · may still change",
+  typical: "Typical · based on past years",
+};
+
+function formatDate(value) {
+  return new Date(value + "T00:00:00Z").toLocaleDateString("en-US", {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  });
+}
+
+function Destination({ trip }) {
+  return (
+    <div>
+      <h2>{trip.location_name}</h2>
+      <div>{[trip.region, trip.country].filter(Boolean).join(", ")}</div>
+      <p>{formatDate(trip.start_date)} – {formatDate(trip.end_date)}</p>
+    </div>
+  );
+}
+
+function TripDetail({ trip, temperature, back }) {
+  return (
+    <>
+      <div className="trip-heading">
+        <button onClick={back}>← My trips</button>
+        <div className="trip-actions">
+          <span>Export (°C)</span>
+          <a download={`trip-${trip.id}.json`}
+            href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(trip, null, 2))}>JSON</a>
+          <a download={`trip-${trip.id}.csv`}
+            href={"data:text/csv;charset=utf-8," + encodeURIComponent(tripCsv(trip))}>CSV</a>
+        </div>
+      </div>
+      <section className="trip-panel">
+        <Destination trip={trip} />
+        <h3>Day by day</h3>
+        {trip.days.map(day => (
+          <div key={day.date} className="trip-day">
+            <strong>{formatDate(day.date)}</strong>
+            <span className="day-icon">{weatherIcon(day.weather_code, true)}</span>
+            <span>High {temperature(day.temp_max)}</span>
+            <span>Low {temperature(day.temp_min)}</span>
+            <span>{day.precipitation_mm} mm rain</span>
+            <span className="source">{sources[day.source]}</span>
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+export default function Trips({ units }) {
+  const [trips, setTrips] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (trips !== null) return;
+    const controller = new AbortController();
+    listTrips(controller.signal).then(setTrips).catch(err => {
+      if (!controller.signal.aborted) {
+        setError(errorMessage(err));
+        setTrips([]);
+      }
+    });
+    return () => controller.abort();
+  }, [trips]);
+
+  function temperature(celsius) {
+    return units === "fahrenheit"
+      ? Math.round(celsius * 9 / 5 + 32) + "°F"
+      : Math.round(celsius) + "°C";
+  }
+
+  async function run(message, action) {
+    setBusy(message);
+    setError("");
+    try {
+      await action();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function save(trip) {
+    run("Saving…", async () => {
+      await saveTrip(trip);
+      setEditing(null);
+      setTrips(null);
+    });
+  }
+
+  function remove(trip) {
+    if (!window.confirm(`Delete the trip to ${trip.location_name} and its daily weather?`)) return;
+    run("Deleting…", async () => {
+      await deleteTrip(trip.id);
+      setTrips(trips.filter(item => item.id !== trip.id));
+    });
+  }
+
+  function edit(trip) {
+    setError("");
+    setEditing(trip);
+  }
+
+  if (editing) {
+    return (
+      <main className="trips">
+        <TripForm trip={editing} busy={Boolean(busy)} error={error}
+          onSave={save} onCancel={() => edit(null)} />
+      </main>
+    );
+  }
+
+  if (detail) {
+    return (
+      <main className="trips">
+        <TripDetail trip={detail} temperature={temperature} back={() => setDetail(null)} />
+      </main>
+    );
+  }
+
+  return (
+    <main className="trips">
+      <div className="trip-heading">
+        <h1>My trips</h1>
+        <button className="primary" disabled={!!busy || !trips} onClick={() => edit({})}>＋ New trip</button>
+      </div>
+      {error && <div role="alert">{error} <button onClick={() => {
+        setError("");
+        setTrips(null);
+      }}>Reload trips</button></div>}
+      {(!trips || busy) && <p role="status">{busy || "Loading trips…"}</p>}
+      {trips?.length === 0 && !error && (
+        <div className="trip-panel">
+          <h2>No trips yet</h2>
+          <p>Choose a destination and dates to see the weather for each day.</p>
+        </div>
+      )}
+      <div className="trip-grid">
+        {trips?.map(trip => (
+          <article key={trip.id} className="trip-panel">
+            <div className="trip-top">
+              <Destination trip={trip} />
+              <div className="trip-average">
+                <strong>{temperature(trip.avg_temp_max)}</strong>avg high
+                <div>avg low {temperature(trip.avg_temp_min)}</div>
+              </div>
+            </div>
+            <div className="trip-actions">
+              {trip.sources.map(source => <span className="source" key={source}>{source}</span>)}
+            </div>
+            <p>Rainy days · {trip.rainy_days} of {trip.total_days}</p>
+            <div className="trip-actions">
+              <button disabled={!!busy} onClick={() => run("Loading trip…", async () => {
+                setDetail(await getTrip(trip.id));
+              })}>View trip</button>
+              <button disabled={!!busy} aria-pressed={trip.pinned}
+                onClick={() => save({ ...trip, pinned: !trip.pinned })}>
+                {trip.pinned ? "Unpin" : "Pin"}
+              </button>
+              <button disabled={!!busy} onClick={() => edit(trip)}>Edit</button>
+              <button disabled={!!busy} onClick={() => remove(trip)}>Delete</button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+}

@@ -142,3 +142,11 @@ small { font-size: .65em; }
   header { grid-template-columns: minmax(0, 1fr) auto; }
   .location-search { grid-column: 1 / -1; grid-row: 2; width: 100%; }
 }
+
+.units { grid-column: 3; grid-row: 1; justify-self: end; }
+nav { grid-column: 1 / -1; display: flex; gap: 22px; }
+nav button { width: auto; border-radius: 0; padding: 0 2px; }
+nav [aria-current] { border-bottom: 3px solid white; }
+@media (max-width: 640px) {
+  .units { grid-column: 2; }
+}

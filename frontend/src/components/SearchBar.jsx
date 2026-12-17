@@ -5,8 +5,8 @@ function label(place) {
   return [place.name, place.region, place.country].filter(Boolean).join(", ");
 }
 
-export default function SearchBar({ onSelect }) {
-  const [query, setQuery] = useState("");
+export default function SearchBar({ onSelect, initialPlace, onInput, inputId }) {
+  const [query, setQuery] = useState(initialPlace ? label(initialPlace) : "");
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState([]);
   const [active, setActive] = useState(-1);
@@ -68,11 +68,14 @@ export default function SearchBar({ onSelect }) {
 
   return (
     <div className="search">
-      <input role="combobox" aria-label="Search for a location" aria-autocomplete="list"
+      <input id={inputId} role="combobox" aria-label={inputId ? undefined : "Search for a location"} aria-autocomplete="list"
         aria-controls="places" aria-expanded={expanded}
         aria-activedescendant={active >= 0 ? `place-${active}` : undefined}
         autoComplete="off" placeholder="Search for a location" value={query}
-        onChange={event => reset(event.target.value, true)}
+        onChange={event => {
+          reset(event.target.value, true);
+          onInput?.(event.target.value);
+        }}
         onBlur={() => reset(query)} onKeyDown={handleKey} />
       <ul id="places" role="listbox" aria-label="Locations" hidden={!expanded}>
         {results.map((place, index) => (
