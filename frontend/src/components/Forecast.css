@@ -152,5 +152,5 @@
 .axis { display: flex; justify-content: space-between; margin: 8px 0 24px; font-size: .8rem; }
 @media (max-width: 640px) {
   .metric-panel { width: 100%; height: auto; max-height: 90dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
-  .metric-panel > div { padding: 20px; }
+  .metric-panel > div { padding: 20px; min-height: 0; }
 }
