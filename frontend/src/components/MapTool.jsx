@@ -49,7 +49,10 @@ export default function MapTool({ units, place, places, openPlace, navigate }) {
     }
     const view = map.current;
     const points = Array.from(groups.values(), group => group.point);
-    if (points.length) view.fitBounds(points, { padding: [46, 46], maxZoom: 14, animate: false });
+    function fitMarkers() {
+      if (points.length) view.fitBounds(points, { padding: [46, 46], maxZoom: 14, animate: false });
+      separate();
+    }
     const controller = new AbortController();
     const markers = [];
     for (const { point, items } of groups.values()) {
@@ -101,10 +104,12 @@ export default function MapTool({ units, place, places, openPlace, navigate }) {
         marker.setLatLng(view.layerPointToLatLng(pixel));
       }
     }
-    separate();
+    fitMarkers();
+    view.on("resize", fitMarkers);
     view.on("zoomend", separate);
     return () => {
       controller.abort();
+      view.off("resize", fitMarkers);
       view.off("zoomend", separate);
       layer.remove();
     };
