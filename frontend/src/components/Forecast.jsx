@@ -31,7 +31,7 @@ function Hourly({ hours }) {
     <div className="chart-label">Temperature {Math.round(low)}° – {Math.round(high)}°{hasRain && " · Blue bars show rain chance"}</div>
     <div className="hours" role="region" aria-label="Hourly forecast" tabIndex={0}>
       <div className="hour-strip" style={{ "--hour-count": hours.length, "--hour-width": "52px" }}>
-        <HourChart rain={hasRain} hours={hours} values={temps} label="Hourly temperature and rain chance" />
+        <HourChart rain hours={hours} values={temps} label="Hourly temperature and rain chance" />
       {hours.map((hour, index) => (
         <div key={hour.time} className="hour">
           <time dateTime={hour.time}>{index ? clock(hour.time) : "Now"}</time>
