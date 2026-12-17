@@ -23,11 +23,12 @@ async def current_weather(
 @router.get("/api/weather/hourly")
 async def hourly_weather(
     include_past: bool = False,
+    date: str | None = None,
     lat: float = Query(ge=-90, le=90),
     lon: float = Query(ge=-180, le=180),
     units: Literal["fahrenheit", "celsius"] = "fahrenheit",
 ):
-    return await get_hourly(lat, lon, units, include_past)
+    return await get_hourly(lat, lon, units, include_past, date)
 
 
 @router.get("/api/weather/daily")

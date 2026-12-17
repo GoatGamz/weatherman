@@ -61,11 +61,19 @@
 }
 .days { flex: 1; display: grid; gap: 6px; }
 .forecast-day {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #ffffff14;
+  color: inherit;
+  background: transparent;
+  text-align: left;
   display: grid;
   grid-template-columns: 42px 24px 34px 34px 1fr 34px;
   align-items: center;
   gap: 5px;
 }
+.forecast-day:last-child { border-bottom: 0; }
+.forecast-day:hover { background: #ffffff0d; }
 .forecast-day strong, .forecast-day .chance + span { text-align: right; }
 .range, .uv-meter { position: relative; height: 5px; border-radius: 4px; }
 .range { background: #15346352; overflow: hidden; }

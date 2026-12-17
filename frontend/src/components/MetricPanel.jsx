@@ -1,8 +1,11 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { metric } from "../utils/metric.js";
 import HourChart from "./HourChart.jsx";
+import WeatherIcon from "./WeatherIcon.jsx";
+import { CONDITIONS } from "../utils/weatherConditions.js";
+import { formatDate } from "../utils/formatDate.js";
 
-export default function MetricPanel({ name, nextHour, trigger, weather, daily, air, hourly, close }) {
+export default function MetricPanel({ name, nextHour, trigger, day, dayHours, loading, dayError, weather, daily, air, hourly, close }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -20,6 +23,32 @@ export default function MetricPanel({ name, nextHour, trigger, weather, daily, a
   }, [trigger]);
   const { hours, values, format, value, current, high, low, peakTime, explanation, wind, gusts } = metric(name, weather, daily, air, hourly);
   const available = values.filter(Number.isFinite);
+  const dailyUnits = weather.units.temperature;
+  if (day) {
+    const detailHours = Array.isArray(dayHours) ? dayHours : [];
+    const dateHours = detailHours.filter(hour => hour.time.startsWith(day.date)).slice(0, 24);
+    const dateTemps = dateHours.map(hour => hour.temperature);
+    const date = new Date(day.date + "T00:00:00Z");
+    const weekday = date.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+    const rain = day.precipitation_mm ?? day.rain_mm ?? day.precipitation ?? null;
+    const unit = dailyUnits === "°F" ? "°F" : "°C";
+    return <dialog ref={ref} role="dialog" aria-labelledby="metric-name" className="metric-panel"
+      onKeyDown={event => { if (event.key === "Tab") event.preventDefault(); }}
+      onCancel={close} onClick={event => { if (event.target === ref.current) close(); }}>
+      <div>
+        <button aria-label="Close details" onClick={close}>×</button>
+        <h2 id="metric-name">{weekday}, {formatDate(day.date)}</h2>
+        <p><WeatherIcon code={day.weather_code} day /> {CONDITIONS[day.weather_code] ?? "Weather conditions"}</p>
+        <p>High {Math.round(day.high)}{unit} · Low {Math.round(day.low)}{unit}</p>
+        {(day.rain_chance != null || rain != null) && <p>{day.rain_chance != null && `Rain chance ${day.rain_chance}%`}{day.rain_chance != null && rain != null && " · "}{rain != null && `${rain} mm rain`}</p>}
+        {(day.wind_speed_10m_max != null || day.wind_gusts_10m_max != null) && <p>{day.wind_speed_10m_max != null && `Wind max ${(day.wind_speed_10m_max / (dailyUnits === "°F" ? 1.609344 : 1)).toFixed(1)} ${dailyUnits === "°F" ? "mph" : "km/h"}`}{day.wind_speed_10m_max != null && day.wind_gusts_10m_max != null && " · "}{day.wind_gusts_10m_max != null && `Gusts ${(day.wind_gusts_10m_max / (dailyUnits === "°F" ? 1.609344 : 1)).toFixed(1)} ${dailyUnits === "°F" ? "mph" : "km/h"}`}</p>}
+        {(day.uv_index_max != null || day.sunrise || day.sunset) && <p>{day.uv_index_max != null && `UV max ${day.uv_index_max.toFixed(1)}`}{day.uv_index_max != null && (day.sunrise || day.sunset) && " · "}{day.sunrise && `Sunrise ${new Date(day.sunrise).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}`}{day.sunrise && day.sunset && " · "}{day.sunset && `Sunset ${new Date(day.sunset).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}`}</p>}
+        {loading ? <p role="status">Loading…</p> : dayError ? <p role="status">Hourly forecast is unavailable for this date. Try again later.</p>
+          : dateHours.length ? <HourChart values={dateTemps} hours={dateHours} label={weekday + " temperature over 24 hours"} />
+            : <p role="status">No hourly readings are available for this date.</p>}
+      </div>
+    </dialog>;
+  }
   return <dialog ref={ref} role="dialog" aria-labelledby="metric-name" className="metric-panel"
     onKeyDown={event => {
       // The close button is the only focusable control inside this sheet.
@@ -41,8 +70,8 @@ export default function MetricPanel({ name, nextHour, trigger, weather, daily, a
         <time key={i}>{hour.time.slice(11, 16)}</time> : null)}</div>
       <div className="metric-stats">
         <div><small>Now</small><strong>{current}</strong></div>
-        <div><small>Today’s high</small><strong>{high}</strong></div>
-        <div><small>Today’s low</small><strong>{low}</strong></div>
+        <div><small>Next 24h high</small><strong>{high}</strong></div>
+        <div><small>Next 24h low</small><strong>{low}</strong></div>
         <div><small>Peak at</small><strong>{peakTime}</strong></div>
         {name === "Wind" && <div><small>Direction · gusts</small><strong>{wind} · {gusts}</strong></div>}
       </div>

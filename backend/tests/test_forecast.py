@@ -16,7 +16,8 @@ def test_forecasts(client, upstream, units):
         hourly[field] = [10] * 24
     daily = {
         "time": [f"2026-12-{day}" for day in range(16, 26)],
-        "rain_sum": [25] * 10, "snowfall_sum": [0] * 10, "wind_gusts_10m_max": [60] * 10,
+        "rain_sum": [25] * 10, "precipitation_sum": [25] * 10, "snowfall_sum": [0] * 10,
+        "wind_gusts_10m_max": [60] * 10, "wind_speed_10m_max": [20] * 10, "uv_index_max": [4] * 10,
         "temperature_2m_max": [12] * 10, "temperature_2m_min": [-2] * 10,
         "weather_code": [61] * 10, "precipitation_probability_max": [50] * 10,
         "sunrise": ["2026-12-16T07:15"] * 10, "sunset": ["2026-12-16T16:35"] * 10,
@@ -32,14 +33,21 @@ def test_forecasts(client, upstream, units):
     assert params["forecast_hours"] == 24 and params["temperature_unit"] == units
     assert params["wind_speed_unit"] == ("mph" if units == "fahrenheit" else "kmh")
     data["hourly"] = {key: values * 2 for key, values in hourly.items()}
+    data["hourly"]["time"] = ([f"2026-12-20T{hour:02}:00" for hour in range(24)] +
+                               [f"2026-12-21T{hour:02}:00" for hour in range(24)])
     upstream.return_value = httpx.Response(200, json=data, request=upstream.return_value.request)
     detail = client.get("/api/weather/hourly" + query + "&include_past=true").json()
     assert upstream.call_args.kwargs["params"]["past_hours"] == 24
     assert len(detail) == 48 and detail[24]["wind_gusts_10m"] == 10
+    date_hours = client.get("/api/weather/hourly" + query + "&date=2026-12-20").json()
+    assert len(date_hours) == 24
+    assert upstream.call_args.kwargs["params"]["start_date"] == "2026-12-20"
     result = client.get("/api/weather/daily" + query).json()
     assert len(result["days"]) == 10
     assert result["days"][0] == {"date": "2026-12-16", "high": 12, "low": -2,
-                                 "weather_code": 61, "rain_chance": 50}
+        "weather_code": 61, "rain_chance": 50, "wind_speed_10m_max": 20,
+        "wind_gusts_10m_max": 60, "uv_index_max": 4, "sunrise": "2026-12-16T07:15:00",
+        "sunset": "2026-12-16T16:35:00", "precipitation_sum": 25}
     assert result["sunrise"].endswith("07:15:00") and result["sunset"].endswith("16:35:00")
     assert result["visibility_m"] == 12000 and result["pressure_hpa"] == 1008
     assert result["uv_index"] == 2.1

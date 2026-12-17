@@ -6,6 +6,9 @@ import Rain from "./Rain.jsx";
 import AirQuality from "./AirQuality.jsx";
 import WeatherIcon from "./WeatherIcon.jsx";
 import { whatToWear } from "../utils/whatToWear.js";
+import { getHourlyWeather } from "../services/weatherApi.js";
+import { formatDate } from "../utils/formatDate.js";
+import { CONDITIONS } from "../utils/weatherConditions.js";
 import "./Forecast.css";
 
 // Open-Meteo times are already local to the destination.
@@ -46,14 +49,16 @@ function Hourly({ hours }) {
   );
 }
 
-function Daily({ days }) {
+function Daily({ days, onSelect }) {
   const min = Math.min(...days.map(day => day.low));
   const max = Math.max(...days.map(day => day.high));
   const scale = 100 / (max - min || 1);
   return (
     <div className="days">
       {days.map((day, index) => (
-        <div key={day.date} className="forecast-day">
+        <button key={day.date} type="button" className="forecast-day"
+          aria-label={new Date(day.date + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) + " forecast"}
+          onClick={event => { event.stopPropagation(); onSelect(day, event.currentTarget); }}>
           <time dateTime={day.date}>{index === 0 ? "Today" :
             new Date(day.date).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</time>
           <span className="wx-icon"><WeatherIcon code={day.weather_code} day={true} /></span>
@@ -63,7 +68,7 @@ function Daily({ days }) {
             <i style={{ left: (day.low - min) * scale + "%", width: (day.high - day.low) * scale + "%" }} />
           </div>
           <strong>{Math.round(day.high)}°</strong>
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -71,7 +76,20 @@ function Daily({ days }) {
 
 export default function Forecast({ visible, extras, place, weather, hourly, daily, air }) {
   const [selected, setSelected] = useState(null);
+  const [dayHours, setDayHours] = useState(null);
   const hours = Array.isArray(hourly) ? hourly.slice(-24) : null;
+  async function selectDay(day, trigger) {
+    setDayHours(null);
+    setSelected({ name: "10-day", trigger, day, loading: true });
+    try {
+      const result = await getHourlyWeather(place, weather.units.temperature === "°F" ? "fahrenheit" : "celsius", undefined, day.date, false);
+      setDayHours(result);
+      setSelected(current => current?.day?.date === day.date ? { ...current, loading: false } : current);
+    } catch {
+      setDayHours([]);
+      setSelected(current => current?.day?.date === day.date ? { ...current, loading: false, error: true } : current);
+    }
+  }
   function heading(name, label = name, nextHour) {
     return <h2><button className="metric-trigger" aria-haspopup="dialog"
       onClick={event => setSelected({ name, nextHour, trigger: event.currentTarget })}>{label}</button></h2>;
@@ -94,7 +112,7 @@ export default function Forecast({ visible, extras, place, weather, hourly, dail
       </div>,
     "10-day": <div className="widget daily">
         {heading("10-day", "10-day forecast")}
-        {!daily ? "Loading days…" : daily.error || <Daily days={daily.days} />}
+        {!daily ? "Loading days…" : daily.error || <Daily days={daily.days} onSelect={selectDay} />}
       </div>,
     "Feels like": <div className="widget">{heading("Feels like")}{Math.round(feels_like)}°</div>,
     "UV index": <div className="widget">
@@ -133,9 +151,12 @@ export default function Forecast({ visible, extras, place, weather, hourly, dail
   <section onClick={openCard} className={visible.join() === defaults.slice(2).join() ? "widgets" : "widgets custom"} aria-label="Forecast and details">
     {visible.map(name => <Fragment key={name}>{cards[name]}</Fragment>)}
   </section>
-  {selected && <MetricPanel name={selected.name} trigger={selected.trigger} nextHour={selected.nextHour} weather={weather} daily={daily} hourly={hourly} air={air}
+  {selected && <MetricPanel name={selected.name} trigger={selected.trigger} nextHour={selected.nextHour}
+    day={selected.day} dayHours={dayHours} loading={selected.loading} dayError={selected.error}
+    weather={weather} daily={daily} hourly={hourly} air={air}
     close={() => {
       setSelected(null);
+      setDayHours(null);
       requestAnimationFrame(() => selected.trigger.focus({ preventScroll: true }));
     }} />}
   </>;
