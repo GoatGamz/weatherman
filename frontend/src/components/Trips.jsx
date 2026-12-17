@@ -59,7 +59,7 @@ function TripDetail({ trip, temperature, back, edit }) {
 
 export default function Trips({ units, page, navigate }) {
   const [trips, setTrips] = useState(null);
-  const editing = page.view === "new" || page.view === "edit";
+  const editing = page.view === "new" || (page.view === "edit" && page.trip.start_date);
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -67,7 +67,7 @@ export default function Trips({ units, page, navigate }) {
   useEffect(() => {
     if (editing || trips !== null) return;
     const controller = new AbortController();
-    const load = page.view === "detail"
+    const load = page.view === "detail" || page.view === "edit"
       ? getTrip(page.trip.id, controller.signal).then(setDetail)
       : listTrips(controller.signal).then(setTrips);
     load.catch(err => {
@@ -100,7 +100,7 @@ export default function Trips({ units, page, navigate }) {
   function save(trip) {
     run("Saving…", async () => {
       await saveTrip(trip);
-      if (editing) navigate("trips");
+      if (page.view !== "trips") navigate("trips");
       else setTrips(null);
     });
   }
@@ -113,16 +113,16 @@ export default function Trips({ units, page, navigate }) {
     });
   }
 
-  if (editing) {
+  if (editing || (page.view === "edit" && detail)) {
     return (
       <main className="trips">
-        <TripForm trip={page.trip ?? {}} busy={Boolean(busy)} error={error}
+        <TripForm trip={detail ?? page.trip ?? {}} busy={Boolean(busy)} error={error}
           onSave={save} onCancel={() => navigate("trips")} />
       </main>
     );
   }
 
-  if (page.view === "detail" && !detail) {
+  if ((page.view === "detail" || page.view === "edit") && !detail) {
     return <main className="trips">
       <button onClick={() => navigate("trips")}>← My trips</button>
       {error ? <p role="alert">{error}</p> : <p role="status">Loading trip…</p>}

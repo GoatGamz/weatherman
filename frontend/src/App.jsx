@@ -1,3 +1,4 @@
+import { readRoute, routeFor } from "./utils/routes.js";
 import Compare from "./components/Compare.jsx";
 import LayoutEditor, { readLayout } from "./components/LayoutEditor.jsx";
 import { weatherScene } from "./utils/weatherScene.js";
@@ -15,7 +16,8 @@ import CurrentWeather from "./components/CurrentWeather.jsx";
 import { getAirQuality, getCurrentWeather, getDailyWeather, getHourlyWeather, errorMessage } from "./services/weatherApi.js";
 
 export default function App() {
-  const [page, setPage] = useState({ view: "home" });
+  const [initial] = useState(() => readRoute(location.hash));
+  const [page, setPage] = useState(initial.page);
   const [layout, setLayout] = useState(readLayout);
   function updateLayout(next) {
     setLayout(next);
@@ -25,13 +27,21 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const awayFromHome = page.view !== "home";
 
+  function pushRoute(view, trip, selected) {
+    const hash = routeFor(view, trip, selected);
+    if (hash !== location.hash) history.pushState({ place: selected }, "", hash);
+  }
+
   function navigate(view, trip) {
+    request.current++;
+    setFindingLocation(false);
+    pushRoute(view, trip, place);
     setPage({ view, trip });
     setMenuOpen(false);
     window.scrollTo(0, 0);
   }
 
-  const [place, setPlace] = useState(null);
+  const [place, setPlace] = useState(initial.place);
   const [units, setUnits] = useState("fahrenheit");
   const [weather, setWeather] = useState(null);
   const [hourly, setHourly] = useState(null);
@@ -67,7 +77,8 @@ export default function App() {
   function openPlace(item) {
     selectPlace(item);
     setSearchKey(request.current);
-    navigate("home");
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
   }
 
   function selectPlace(selected) {
@@ -75,6 +86,8 @@ export default function App() {
     request.current++;
     setFindingLocation(false);
     setPlace(selected);
+    setPage({ view: "home" });
+    pushRoute("home", null, selected);
   }
 
   async function findLocation() {
@@ -88,7 +101,9 @@ export default function App() {
       const label = await locationName(coords);
       if (id !== request.current) return;
       setSearchKey(id);
-      setPlace({ ...coords, ...label, isCurrentLocation: true });
+      const selected = { ...coords, ...label, isCurrentLocation: true };
+      setPlace(selected);
+      pushRoute("home", null, selected);
     } catch (err) {
       if (id === request.current) setError(err.message);
     } finally {
@@ -97,18 +112,34 @@ export default function App() {
   }
 
   useEffect(() => {
+    function restore() {
+      const route = readRoute(location.hash);
+      setSearchKey(++request.current);
+      setFindingLocation(false);
+      setError("");
+      setWeather(null);
+      setMenuOpen(false);
+      setPlace(history.state?.place ?? route.place);
+      setPage(route.page);
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  useEffect(() => {
+    if (location.hash) return;
     const id = request.current;
     hasLocationPermission().then(granted => {
-      if (granted && id === request.current) findLocation();
+      if (granted && !location.hash && id === request.current) findLocation();
     });
     return () => { request.current++; };
   }, []);
 
   useEffect(() => {
-    if (!place || awayFromHome) return;
+    if (!place) return;
     const controller = new AbortController();
     const { signal } = controller;
-    setWeather(null);
+    if (!awayFromHome) setWeather(null);
     setError("");
     // Each panel can finish independently if another request is slow or fails.
     async function load(fetchWeather, update) {
@@ -120,9 +151,11 @@ export default function App() {
         if (!signal.aborted) update({ error: errorMessage(err) });
       }
     }
-    load(getHourlyWeather, setHourly);
-    load(getDailyWeather, setDaily);
-    load(getAirQuality, setAir);
+    if (!awayFromHome) {
+      load(getHourlyWeather, setHourly);
+      load(getDailyWeather, setDaily);
+      load(getAirQuality, setAir);
+    }
     getCurrentWeather(place, units, signal)
       .then(data => {
         if (!signal.aborted) setWeather(data);
