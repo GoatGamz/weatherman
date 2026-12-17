@@ -87,3 +87,9 @@ body:has(header[data-sky="night"]) .sky:has(.particles) { background: linear-gra
   .sky::before, .sky::after { animation: none !important; }
   .particles i { animation-play-state: paused; }
 }
+
+/* Keep the moon clear of the speech bubble in the Home hero. */
+body:has(.hero .guide) .crescent { right: 40vw; top: 145px; }
+@media (max-width: 640px) {
+  body:has(.hero .guide) .crescent { right: 8vw; top: 265px; width: 56px; }
+}
