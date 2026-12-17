@@ -220,4 +220,3 @@ input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
   .hero > div:has(> .guide) { float: right; width: 240px; }
 }
 .weather-symbol { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
-.fog-label { display: block; font: 600 11px/1.1 system-ui; text-align: center; }

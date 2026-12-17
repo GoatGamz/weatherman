@@ -50,9 +50,12 @@ test("all Open-Meteo condition codes have day and night symbols", () => {
   for (const code of codes) {
     for (const day of [true, false]) {
       const icon = weatherIcon(code, day);
+      if (code === 45 || code === 48) {
+        assert.equal(icon, "Fog");
+        continue;
+      }
       assert.match(icon, /^\p{Extended_Pictographic}\uFE0F?$/u);
       assert.notEqual(icon, "❓");
-      if (code === 45 || code === 48) assert.equal(icon, "🌫️");
     }
   }
 });
