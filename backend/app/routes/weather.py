@@ -2,6 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Query
 
+from app.services.forecast import get_daily, get_hourly
 from app.services.weather import get_current_weather
 
 router = APIRouter()
@@ -14,3 +15,21 @@ async def current_weather(
     units: Literal["fahrenheit", "celsius"] = "fahrenheit",
 ):
     return await get_current_weather(lat, lon, units)
+
+
+@router.get("/api/weather/hourly")
+async def hourly_weather(
+    lat: float = Query(ge=-90, le=90),
+    lon: float = Query(ge=-180, le=180),
+    units: Literal["fahrenheit", "celsius"] = "fahrenheit",
+):
+    return await get_hourly(lat, lon, units)
+
+
+@router.get("/api/weather/daily")
+async def daily_weather(
+    lat: float = Query(ge=-90, le=90),
+    lon: float = Query(ge=-180, le=180),
+    units: Literal["fahrenheit", "celsius"] = "fahrenheit",
+):
+    return await get_daily(lat, lon, units)

@@ -4,7 +4,7 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
   color: white;
-  background: linear-gradient(180deg, #1f6fe0, #4a98f0 45%, #9cc9f7) fixed;
+  background: linear-gradient(180deg, #1f6fe0, #4a98f0 45%, #9cc9f7);
 }
 
 #root {
@@ -115,24 +115,6 @@ main > h1 { max-width: 22ch; text-wrap: balance; }
 .temperature { font-size: clamp(4.5rem, 12vw, 6rem); font-weight: 200; line-height: 1; margin: 4px 0; }
 .condition { font-size: 20px; margin-bottom: 4px; }
 
-dl {
-  margin: 18px 0 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(6px, 2vw, 12px);
-}
-
-dl div {
-  background: #174a834a;
-  min-height: 118px;
-  border: 1px solid #ffffff59;
-  backdrop-filter: blur(12px);
-  border-radius: 18px;
-  padding: 12px clamp(7px, 2vw, 14px);
-}
-
-dt { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 600; }
-dd { margin: 6px 0 0; font-size: clamp(1.15rem, 4vw, 1.75rem); }
 small { font-size: .65em; }
 
 .about-footer {
@@ -161,5 +143,4 @@ small { font-size: .65em; }
   .location-search input { font-size: 16px; }
   main, .about-footer { width: calc(100% - 32px); }
   .brand { font-size: 16px; }
-  dl div { min-height: 92px; }
 }

@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 import httpx
 import pytest
 
@@ -82,3 +84,35 @@ def test_missing_forecast_date_cannot_shift_today(client, trip_data, weather_api
     weather_api.side_effect = missing_date
     assert client.post(URL, json=trip_data).status_code == 502
     assert client.get(URL).json() == []
+
+
+@pytest.mark.parametrize("missing", ["short", "null", "gap"])
+def test_december_trip_uses_typical_for_missing_forecast(client, trip_data, weather_api, missing):
+    respond = weather_api.side_effect
+
+    def december(url, *, params):
+        response = respond(url, params=params)
+        if url != FORECAST:
+            return response
+        daily = response.json()["daily"]
+        start = date(2026, 12, 16) - timedelta(days=params["past_days"])
+        daily["time"] = [(start + timedelta(days=i)).isoformat() for i in range(len(daily["time"]))]
+        if missing in ("short", "gap"):
+            for column in daily.values():
+                column.pop(-1 if missing == "short" else -2)
+        else:
+            daily["weather_code"][-1] = None
+        return httpx.Response(200, json={"daily": daily}, request=response.request)
+
+    weather_api.side_effect = december
+    trip_data.update(start_date="2026-12-27", end_date="2027-01-09")
+    response = client.post(URL, json=trip_data)
+    assert response.status_code == 201
+    days = response.json()["days"]
+    assert [day["date"] for day in days] == [
+        (date(2026, 12, 27) + timedelta(days=i)).isoformat() for i in range(14)
+    ]
+    expected = ["forecast"] * 4 + ["typical"] * 10
+    if missing == "gap":
+        expected[3:5] = ["typical", "forecast"]
+    assert [day["source"] for day in days] == expected
