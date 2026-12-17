@@ -12,12 +12,13 @@ function useHistory(place, units, start, end) {
     const controller = new AbortController();
     setResult({});
     getHistory(place, units, start, end, controller.signal)
-      .then(days => setResult({ days }))
+      .then(days => setResult({ days, units, start, end }))
       .catch(err => {
         if (!controller.signal.aborted) setResult({ error: errorMessage(err) });
       });
     return () => controller.abort();
   }, [place, units, start, end]);
+  if (result.days && (result.units !== units || result.start !== start || result.end !== end)) return {};
   return result;
 }
 
