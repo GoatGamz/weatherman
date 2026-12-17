@@ -1,0 +1,103 @@
+import { weatherIcon } from "../utils/weatherIcons.js";
+import { whatToWear } from "../utils/whatToWear.js";
+import "./Forecast.css";
+
+// Open-Meteo times are already local to the destination.
+function clock(time, minutes = false) {
+  if (!time) return "—";
+  const hour = Number(time.slice(11, 13));
+  return (hour % 12 || 12) + (minutes ? time.slice(13, 16) : "") + (hour < 12 ? " AM" : " PM");
+}
+
+function chance(value) {
+  return <span className="chance" aria-label={value == null ? "Rain chance unavailable" : `Rain chance ${value}%`}>
+    {value == null ? "—" : value + "%"}
+  </span>;
+}
+
+function Hourly({ hours }) {
+  return (
+    <div className="hours" role="region" aria-label="Hourly forecast" tabIndex={0}>
+      {hours.map((hour, index) => (
+        <div key={hour.time} className="hour">
+          <time dateTime={hour.time}>{index ? clock(hour.time) : "Now"}</time>
+          <span className="wx-icon">{weatherIcon(hour.weather_code, hour.is_day)}</span>
+          <strong>{Math.round(hour.temperature)}°</strong>
+          {chance(hour.rain_chance)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Daily({ days }) {
+  const min = Math.min(...days.map(day => day.low));
+  const max = Math.max(...days.map(day => day.high));
+  const scale = 100 / (max - min || 1);
+  return (
+    <div className="days">
+      {days.map((day, index) => (
+        <div key={day.date} className="forecast-day">
+          <time dateTime={day.date}>{index === 0 ? "Today" :
+            new Date(day.date).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</time>
+          <span className="wx-icon">{weatherIcon(day.weather_code, true)}</span>
+          {chance(day.rain_chance)}
+          <span>{Math.round(day.low)}°</span>
+          <div className="range" aria-hidden="true">
+            <i style={{ left: (day.low - min) * scale + "%", width: (day.high - day.low) * scale + "%" }} />
+          </div>
+          <strong>{Math.round(day.high)}°</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function Forecast({ weather, hourly, daily }) {
+  const { feels_like, humidity, wind_speed, units } = weather;
+  const imperial = units.temperature === "°F";
+  const uv = daily?.uv_index;
+  const visibility = daily?.visibility_m;
+  const pressure = daily?.pressure_hpa;
+  return (
+    <section className="widgets" aria-label="Forecast and details">
+      <div className="widget hourly">
+        <h2>Next 24 hours</h2>
+        {!hourly ? "Loading hours…" : hourly.error || <Hourly hours={hourly} />}
+      </div>
+      <div className="widget daily">
+        <h2>10-day forecast</h2>
+        {!daily ? "Loading days…" : daily.error || <Daily days={daily.days} />}
+      </div>
+      <div className="widget"><h2>Feels like</h2>{Math.round(feels_like)}°</div>
+      <div className="widget">
+        <h2>UV index</h2>
+        {uv == null ? "—" : <>
+          {Math.round(uv)}
+          <div className="uv-meter"><i style={{ left: Math.min(100, uv / 11 * 100) + "%" }} /></div>
+        </>}
+      </div>
+      <div className="widget"><h2>Wind</h2>{wind_speed} <small>{units.wind_speed}</small></div>
+      <div className="widget"><h2>Humidity</h2>{humidity}%</div>
+      <div className="widget sun">
+        <h2>Sunrise &amp; sunset</h2>
+        <div>↑ {clock(daily?.sunrise, true)}</div>
+        <div>↓ {clock(daily?.sunset, true)}</div>
+      </div>
+      <div className="widget">
+        <h2>Visibility</h2>
+        {visibility == null ? "—" : (visibility / (imperial ? 1609.344 : 1000)).toFixed(1)}
+        <small> {imperial ? "mi" : "km"}</small>
+      </div>
+      <div className="widget">
+        <h2>Pressure</h2>
+        {pressure == null ? "—" : imperial ? (pressure / 33.8639).toFixed(2) : Math.round(pressure)}
+        <small> {imperial ? "inHg" : "hPa"}</small>
+      </div>
+      <div className="widget wear">
+        <h2>What to wear</h2>
+        {whatToWear(weather, hourly?.error ? null : hourly)}
+      </div>
+    </section>
+  );
+}

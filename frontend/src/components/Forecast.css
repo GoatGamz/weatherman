@@ -1,0 +1,100 @@
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget {
+  grid-column: span 2;
+  min-width: 0;
+  min-height: 118px;
+  padding: 12px 14px;
+  border: 1px solid #ffffff59;
+  border-radius: 18px;
+  background: #11477e80;
+  backdrop-filter: blur(12px);
+  font-size: clamp(21px, 2.2vw, 28px);
+}
+
+.widget h2 {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 0 0 7px;
+}
+
+.hourly, .daily, .wear { font-size: 14px; }
+.hourly { grid-column: span 8; }
+.hours {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+}
+.hour {
+  display: grid;
+  justify-items: center;
+  flex: 0 0 48px;
+  gap: 3px;
+  padding: 4px 0;
+  font-size: 12.5px;
+}
+.hour:first-child { background: #ffffff2e; border-radius: 10px; }
+.wx-icon { font-size: 19px; }
+.chance { color: #d7f2ff; font-size: 12px; }
+
+.daily {
+  grid-column: span 4;
+  grid-row: span 3;
+  display: flex;
+  flex-direction: column;
+}
+.days { flex: 1; display: grid; gap: 6px; }
+.forecast-day {
+  display: grid;
+  grid-template-columns: 42px 24px 34px 34px 1fr 34px;
+  align-items: center;
+  gap: 5px;
+}
+.forecast-day strong, .forecast-day .chance + span { text-align: right; }
+.range, .uv-meter { position: relative; height: 5px; border-radius: 4px; }
+.range { background: #15346352; overflow: hidden; }
+.range i {
+  position: absolute;
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #78ccff, #ffdf70, #ffa358);
+}
+
+.uv-meter { margin-top: 12px; background: linear-gradient(90deg, #22c55e, #eab308, #f97316, #ef4444, #a855f7); }
+.uv-meter i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 11px;
+  height: 11px;
+  background: white;
+  border: 2px solid #0f172a;
+  border-radius: 50%;
+}
+.sun { font-size: 18px; line-height: 1.45; }
+.wear { line-height: 1.45; }
+
+@media (max-width: 960px) {
+  .widgets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hourly, .daily { grid-column: 1 / -1; }
+  .daily { grid-row: auto; }
+  .forecast-day { min-height: 28px; }
+  .widget:not(.daily, .hourly) { grid-column: span 1; }
+}
+
+@media (max-width: 640px) {
+  .widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .widget { padding: 12px; min-height: 102px; }
+}

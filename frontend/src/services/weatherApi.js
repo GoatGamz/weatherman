@@ -20,3 +20,11 @@ export function errorMessage(error) {
     ? "Weather service is temporarily unavailable. Please try again."
     : error.message;
 }
+
+export function getHourlyWeather({ latitude, longitude }, units, signal) {
+  return request("weather/hourly", { lat: latitude, lon: longitude, units }, signal);
+}
+
+export function getDailyWeather({ latitude, longitude }, units, signal) {
+  return request("weather/daily", { lat: latitude, lon: longitude, units }, signal);
+}

@@ -6,8 +6,7 @@ import "./Sidebar.css";
 
 const upcoming = [
   "Edit home page", "Calendar & history", "Map tool", "Saved places",
-  "Hourly & 10-day forecasts", "Rain & weather alerts", "UV & air quality",
-  "Sunrise & sunset", "Visibility & pressure", "What to wear", "Packing guide",
+  "Rain & weather alerts", "Air quality", "Packing guide",
   "Add to calendar", "Weatherman tips", "Trip map", "Home report",
   "Themes & accessibility settings", "Help & shortcuts",
 ];

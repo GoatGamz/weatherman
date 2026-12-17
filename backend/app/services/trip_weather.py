@@ -26,8 +26,8 @@ class Daily(BaseModel):
     def check_lengths(self):
         if any(len(values) != len(self.time) for _, values in self):
             raise ValueError("Incomplete daily weather series.")
-        if any(b - a != DAY for a, b in zip(self.time, self.time[1:])):
-            raise ValueError("Weather dates must be consecutive.")
+        if any(b <= a for a, b in zip(self.time, self.time[1:])):
+            raise ValueError("Weather dates must be in ascending order.")
         return self
 
     def readings(self):
@@ -106,32 +106,40 @@ async def trip_weather(lat, lon, start, end):
     forecast = await fetch(FORECAST, {
         **params, "past_days": RECENT_DAYS, "forecast_days": 16,
     }, Weather)
-    if len(forecast.daily.time) != RECENT_DAYS + 16:
+    times = forecast.daily.time
+    # The seven past dates anchor today even if forecast dates are missing.
+    if len(times) < RECENT_DAYS or times[RECENT_DAYS - 1] - times[0] != (RECENT_DAYS - 1) * DAY:
         raise incomplete()
-    today = forecast.daily.time[RECENT_DAYS]
-    future = today + 16 * DAY
-    readings = forecast.daily.readings()
+    today = times[RECENT_DAYS - 1] + DAY
+    dates = date_range(start, end)
+    available = forecast.daily.readings()
+
+    recorded = {}
     if start < today:
         past_end = min(end, today - DAY)
         recorded = await archive(params, start, past_end)
-        # Unpublished recent days can use the forecast API's past-day series.
-        for day in date_range(start, past_end):
-            if day in recorded:
-                readings[day] = recorded[day]
-            elif day < today - RECENT_DAYS * DAY:
-                raise incomplete()
-    if end >= future:
-        dates = date_range(max(start, future), end)
-        readings.update(await typical_weather(params, dates, today.year))
+        # Recent dates may not be published in the archive yet.
+        for day in date_range(max(start, today - RECENT_DAYS * DAY), past_end):
+            if day not in recorded and day in available:
+                recorded[day] = available[day]
 
+    predicted = {
+        day: available[day] for day in dates
+        if today <= day < today + 16 * DAY and day in available
+    }
+    # Some models return fewer days or null values near the horizon.
+    missing = [day for day in dates if day >= today and day not in predicted]
+    typical = await typical_weather(params, missing, today.year) if missing else {}
+
+    readings = {**recorded, **predicted, **typical}
     days = []
-    for day in date_range(start, end):
+    for day in dates:
         if day not in readings:
             raise incomplete()
         high, low, rain, code = readings[day]
         if day < today:
             source = "recorded"
-        elif day < future:
+        elif day in predicted:
             source = "forecast"
         else:
             source = "typical"

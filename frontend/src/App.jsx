@@ -5,7 +5,7 @@ import Trips from "./components/Trips.jsx";
 import AboutFooter from "./components/AboutFooter.jsx";
 import SearchBar from "./components/SearchBar.jsx";
 import CurrentWeather from "./components/CurrentWeather.jsx";
-import { getCurrentWeather, errorMessage } from "./services/weatherApi.js";
+import { getCurrentWeather, getDailyWeather, getHourlyWeather, errorMessage } from "./services/weatherApi.js";
 
 export default function App() {
   const [page, setPage] = useState({ view: "home" });
@@ -21,6 +21,8 @@ export default function App() {
   const [place, setPlace] = useState(null);
   const [units, setUnits] = useState("fahrenheit");
   const [weather, setWeather] = useState(null);
+  const [hourly, setHourly] = useState(null);
+  const [daily, setDaily] = useState(null);
   const [error, setError] = useState("");
   const [findingLocation, setFindingLocation] = useState(false);
   const [searchKey, setSearchKey] = useState(0);
@@ -66,6 +68,18 @@ export default function App() {
     const { signal } = controller;
     setWeather(null);
     setError("");
+    // Each panel can finish independently if another request is slow or fails.
+    async function load(fetchWeather, update) {
+      update(null);
+      try {
+        const data = await fetchWeather(place, units, signal);
+        if (!signal.aborted) update(data);
+      } catch (err) {
+        if (!signal.aborted) update({ error: errorMessage(err) });
+      }
+    }
+    load(getHourlyWeather, setHourly);
+    load(getDailyWeather, setDaily);
     getCurrentWeather(place, units, signal)
       .then(data => {
         if (!signal.aborted) setWeather(data);
@@ -79,7 +93,7 @@ export default function App() {
   let content = <h1>Search for a location to see the weather</h1>;
   if (findingLocation) content = <p>Finding you…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (weather) content = <CurrentWeather place={place} weather={weather} />;
+  else if (weather) content = <CurrentWeather place={place} weather={weather} hourly={hourly} daily={daily} />;
   else if (place) content = <p>Loading weather for {place.name}…</p>;
 
   const unitControls = (
